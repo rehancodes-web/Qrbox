@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SealBox Build Guide</title>
+<meta name="description" content="How to build SealBox: parts lists with prices, block diagrams, pin maps, the Bluetooth protocol, firmware states, assembly, factory test and certification.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:.92rem;background:var(--surface)}.toc a:hover{border-color:var(--ink-2)}h2[id],section[id]{scroll-margin-top:80px}</style>
+</head>
+<body>
+<header id="site-head"></header>
+<main>
+  <section class="page-hero"><div class="wrap">
+    <span class="kicker">Build guide</span>
+    <h1>Everything needed to build a SealBox</h1>
+    <p class="lede">Parts, prices, wiring, protocol and the factory steps for all three models. Prices are 1,000-unit estimates in rupees and are <span class="ev ev-a">assumed</span> until you have supplier quotes. Pin maps are drafts to check against each datasheet before layout.</p>
+    <nav class="toc" aria-label="On this page" style="margin-top:22px"><a href="#plan">Build plan</a><a href="#blocks">Block diagrams</a><a href="#bom">Parts lists</a><a href="#pins">Pin maps</a><a href="#qr">QR format</a><a href="#ble">Bluetooth protocol</a><a href="#usb">USB protocol</a><a href="#fw">Firmware states</a><a href="#assy">Assembly</a><a href="#test">Factory test</a><a href="#cert">Certification</a></nav>
+  </div></section>
+
+  <section class="band" id="plan" style="padding-top:0"><div class="wrap">
+    <div class="head"><h2>Build plan, in order</h2><p class="lede">Start with Mandi. It’s the cheapest, proves the whole payment loop, and Dukaan and Pro reuse its firmware and app.</p></div>
+    <ol class="journey" style="list-style:none">
+      <li><span class="when">Weeks 1–2</span><span><span class="lane l-box">Breadboard</span></span><div><h3 style="font-size:1.05rem">Mandi on dev boards</h3><p>ESP32-C3 DevKitM-1, a 1.54" SSD1681 e-paper breakout, a 4×4 keypad on a resistor ladder, a MAX98357A breakout and speaker, a LiPo with a TP4056 board. Show a QR for a typed amount and play a voice clip.</p></div></li>
+      <li><span class="when">Weeks 3–4</span><span><span class="lane l-you">App</span></span><div><h3 style="font-size:1.05rem">Android app, Solo tier</h3><p>Kotlin app: BLE pairing with numeric comparison, notification listener for your own UPI app, amount matching with the paise tag, signed PAID. Test with ₹1 payments to your own UPI ID.</p></div></li>
+      <li><span class="when">Weeks 5–6</span><span><span class="lane l-npci">PCB v1</span></span><div><h3 style="font-size:1.05rem">First board and printed case</h3><p>2-layer board from a prototype fab with assembly, 3D-printed shell, cast silicone keypad from a 3D-printed mould. Ten units.</p></div></li>
+      <li><span class="when">Weeks 7–8</span><span><span class="lane l-cust">Field pilot</span></span><div><h3 style="font-size:1.05rem">Ten vendors, two weeks</h3><p>Measure battery days, scan distance in sun, missed confirmations, and what vendors press by mistake. Fix the screens.</p></div></li>
+      <li><span class="when">Months 3–5</span><span><span class="lane l-bank">EVT / DVT</span></span><div><h3 style="font-size:1.05rem">Production design and certification</h3><p>Enclosure tooling, secure boot and flash encryption in release mode, WPC and BIS testing, payment partner integration for Business tier. Then Dukaan on the same firmware base.</p></div></li>
+      <li><span class="when">Month 6</span><span><span class="lane l-box">PVT</span></span><div><h3 style="font-size:1.05rem">First 1,000 Mandi units</h3><p>Factory line with the test jig below. Pro follows once Dukaan is stable.</p></div></li>
+    </ol>
+  </div></section>
+
+  <section class="band band-sunk" id="blocks"><div class="wrap">
+    <div class="head"><h2>Block diagrams</h2></div>
+    <div class="stack m-mandi"><h3><span class="swatch"></span>Mandi</h3><div class="blocks">
+      <div class="blk core"><b>ESP32-C3-MINI-1</b><span>BLE 5, 4 MB flash, eFuse keys</span></div>
+      <div class="blk"><b>E-paper 1.54"</b><span>SPI, SSD1681, 24-pin FPC</span></div>
+      <div class="blk"><b>16 keys</b><span>2 resistor ladders → 2 ADC pins</span></div>
+      <div class="blk"><b>NS4168 + 1 W speaker</b><span>I2S, voice clips in flash</span></div>
+      <div class="blk"><b>3 × WS2812</b><span>status + 2 night lamps</span></div>
+      <div class="blk"><b>LiPo 1,000 mAh</b><span>TP4056 charge, ME6211 3.3 V</span></div>
+      <div class="blk"><b>USB-C</b><span>charge + native USB flashing</span></div>
+    </div></div>
+    <div class="stack m-dukaan" style="margin-top:22px"><h3><span class="swatch"></span>Dukaan</h3><div class="blocks">
+      <div class="blk core"><b>ESP32-S3-WROOM-1</b><span>N8R2, BLE 5 + Classic*</span></div>
+      <div class="blk"><b>3.2" IPS</b><span>SPI, ST7789, PWM backlight</span></div>
+      <div class="blk"><b>20-key matrix</b><span>5 rows × 4 cols, 9 pins</span></div>
+      <div class="blk"><b>NS4168 + 2 W</b><span>I2S</span></div>
+      <div class="blk"><b>6 × WS2812</b><span>light bar</span></div>
+      <div class="blk"><b>18650 + IP5306</b><span>charge + 5 V boost</span></div>
+      <div class="blk"><b>USB-C data</b><span>CDC serial to billing PC</span></div>
+    </div><p class="small muted">*ESP32-S3 has Bluetooth LE only. Classic Bluetooth printers need either BLE printers or a second radio. Plan: support BLE ESC/POS printers first, add an ESP32 (classic) co-processor only if pilots demand older printers.</p></div>
+    <div class="stack m-pro" style="margin-top:22px"><h3><span class="swatch"></span>Pro</h3><div class="blocks">
+      <div class="blk core"><b>ESP32-S3-WROOM-1</b><span>N16R8, Wi-Fi + BLE</span></div>
+      <div class="blk"><b>4" IPS 480×480</b><span>16-bit RGB, ST7701S, 3-wire SPI init</span></div>
+      <div class="blk"><b>GT911 touch</b><span>I2C</span></div>
+      <div class="blk"><b>W5500 Ethernet</b><span>SPI, MagJack RJ45</span></div>
+      <div class="blk"><b>NT3H2111 NFC</b><span>I2C, coil under glass</span></div>
+      <div class="blk"><b>2 × 18650</b><span>power path, MAX17048 gauge</span></div>
+      <div class="blk"><b>Tamper switch</b><span>RTC-domain GPIO, wipes keys</span></div>
+      <div class="blk"><b>Dock pogo ×5</b><span>5 V, GND, USB D+/D−, detect</span></div>
+    </div></div>
+  </div></section>
+
+  <section class="band" id="bom"><div class="wrap">
+    <div class="head"><h2>Parts lists and cost</h2><p class="lede">Prices are per box at 1,000 units <span class="ev ev-a">assumed</span>. Totals are <span class="ev ev-d">derived</span> from the rows. Enclosure tooling is a one-time cost of roughly ₹3–6 lakh per model <span class="ev ev-a">assumed</span>, not included.</p></div>
+    <div class="grid-3" style="align-items:start">
+      <div class="panel m-mandi"><h3><span class="swatch"></span>Mandi · sells at ₹899</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
+        <tr><td>ESP32-C3-MINI-1-N4</td><td class="r">140</td></tr>
+        <tr><td>1.54" e-paper 200×200 (SSD1681)</td><td class="r">230</td></tr>
+        <tr><td>LiPo 803450 1,000 mAh + PCM</td><td class="r">85</td></tr>
+        <tr><td>Silicone keypad, 16 keys, carbon pills</td><td class="r">28</td></tr>
+        <tr><td>28 mm 1 W speaker + NS4168</td><td class="r">25</td></tr>
+        <tr><td>TP4056, ME6211, USB-C 16p, ESD</td><td class="r">19</td></tr>
+        <tr><td>3 × WS2812, light pipe, diffuser</td><td class="r">10</td></tr>
+        <tr><td>PCB 2-layer 88×96 + SMT</td><td class="r">55</td></tr>
+        <tr><td>Shells, lens, gasket</td><td class="r">48</td></tr>
+        <tr><td>Screws, label, foam, cable, box</td><td class="r">30</td></tr>
+      </tbody><tfoot><tr><td>Total</td><td class="r">₹670</td></tr></tfoot></table></div></div>
+      <div class="panel m-dukaan"><h3><span class="swatch"></span>Dukaan · sells at ₹1,999</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
+        <tr><td>ESP32-S3-WROOM-1-N8R2</td><td class="r">250</td></tr>
+        <tr><td>3.2" IPS 320×240 (ST7789)</td><td class="r">300</td></tr>
+        <tr><td>18650 2,600 mAh + holder + PCM</td><td class="r">120</td></tr>
+        <tr><td>IP5306 + inductor</td><td class="r">22</td></tr>
+        <tr><td>36 mm 2 W speaker + NS4168</td><td class="r">37</td></tr>
+        <tr><td>20 double-shot keys + rubber</td><td class="r">60</td></tr>
+        <tr><td>6 × WS2812 + diffuser</td><td class="r">14</td></tr>
+        <tr><td>USB-C, ESD, LDO, side switches</td><td class="r">18</td></tr>
+        <tr><td>PCB 2-layer 112×142 + SMT</td><td class="r">95</td></tr>
+        <tr><td>Shells, stand, glass</td><td class="r">130</td></tr>
+        <tr><td>Misc, cable, box</td><td class="r">45</td></tr>
+      </tbody><tfoot><tr><td>Total</td><td class="r">₹1,091</td></tr></tfoot></table></div></div>
+      <div class="panel m-pro"><h3><span class="swatch"></span>Pro · sells at ₹3,999</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
+        <tr><td>ESP32-S3-WROOM-1-N16R8</td><td class="r">330</td></tr>
+        <tr><td>4" 480×480 IPS + GT911 touch</td><td class="r">720</td></tr>
+        <tr><td>W5500, MagJack, 25 MHz crystal</td><td class="r">170</td></tr>
+        <tr><td>NT3H2111, coil, ferrite</td><td class="r">85</td></tr>
+        <tr><td>2 × 18650, BMS, MAX17048</td><td class="r">270</td></tr>
+        <tr><td>Power path + boost</td><td class="r">60</td></tr>
+        <tr><td>3 W speaker + amp</td><td class="r">45</td></tr>
+        <tr><td>3 keys, light bar, tamper switch</td><td class="r">40</td></tr>
+        <tr><td>PCB 4-layer + SMT</td><td class="r">210</td></tr>
+        <tr><td>Shell, 1.8 mm printed glass, frame</td><td class="r">260</td></tr>
+        <tr><td>Misc, box</td><td class="r">70</td></tr>
+      </tbody><tfoot><tr><td>Total</td><td class="r">₹2,260</td></tr></tfoot></table></div></div>
+    </div>
+    <p class="note" style="margin-top:20px">Why e-paper on the cheapest model when a small colour LCD costs less: e-paper is readable in direct sun, needs no backlight, and lets a 1,000 mAh cell last a week. A colour LCD would need a bigger battery and still wash out at noon. The night lamp covers evenings.</p>
+  </div></section>
+
+  <section class="band band-sunk" id="pins"><div class="wrap">
+    <div class="head"><h2>Pin maps</h2><p class="lede">Draft assignments. ESP32-C3 strapping pins (GPIO2, 8, 9) are used only for signals that are safe at boot. Check every pin against the current datasheet before layout.</p></div>
+    <div class="grid-2" style="align-items:start">
+      <div class="panel m-mandi"><h3><span class="swatch"></span>Mandi, ESP32-C3</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0">
+        <thead><tr><th>GPIO</th><th>Use</th><th>Note</th></tr></thead><tbody>
+        <tr><td>0</td><td>Keys, ladder A (ADC1_CH0)</td><td>8 keys</td></tr>
+        <tr><td>1</td><td>E-paper BUSY</td><td>input</td></tr>
+        <tr><td>2</td><td>WS2812 data</td><td>strap: 10 k pull-up</td></tr>
+        <tr><td>3</td><td>Keys, ladder B (ADC1_CH3)</td><td>8 keys</td></tr>
+        <tr><td>4</td><td>Battery sense (ADC1_CH4)</td><td>1 M / 1 M divider, gated</td></tr>
+        <tr><td>5</td><td>E-paper DC</td><td></td></tr>
+        <tr><td>6</td><td>E-paper MOSI</td><td>SPI2</td></tr>
+        <tr><td>7</td><td>E-paper CS</td><td></td></tr>
+        <tr><td>8</td><td>I2S DOUT → NS4168</td><td>strap: 10 k pull-up</td></tr>
+        <tr><td>9</td><td>E-paper SCK + BOOT button</td><td>strap: high at boot</td></tr>
+        <tr><td>10</td><td>E-paper RST</td><td></td></tr>
+        <tr><td>18 / 19</td><td>USB D− / D+</td><td>native USB-Serial-JTAG</td></tr>
+        <tr><td>20</td><td>I2S BCLK</td><td></td></tr>
+        <tr><td>21</td><td>I2S LRCK</td><td></td></tr>
+      </tbody></table></div></div>
+      <div class="stack">
+        <div class="panel m-dukaan"><h3><span class="swatch"></span>Dukaan, ESP32-S3</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
+          <tr><td>Display SPI</td><td>SCK 12, MOSI 11, CS 10, DC 9, RST 8, backlight PWM 7</td></tr>
+          <tr><td>Key matrix</td><td>Rows 4, 5, 6, 15, 16 · cols 17, 18, 21, 47</td></tr>
+          <tr><td>I2S audio</td><td>BCLK 1, LRCK 2, DOUT 42</td></tr>
+          <tr><td>Light bar</td><td>WS2812 on 48</td></tr>
+          <tr><td>Volume</td><td>+ on 39, − on 40</td></tr>
+          <tr><td>Power</td><td>Battery sense 3 (ADC), IP5306 KEY 41</td></tr>
+          <tr><td>USB</td><td>19 / 20 native USB (CDC to billing PC)</td></tr>
+        </tbody></table></div></div>
+        <div class="panel m-pro"><h3><span class="swatch"></span>Pro, ESP32-S3</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
+          <tr><td>RGB display</td><td>16 data lines + PCLK, HSYNC, VSYNC, DE (≈20 pins); 3-wire SPI init shares data pins</td></tr>
+          <tr><td>I2C bus</td><td>GT911 touch, NT3H2111 NFC, MAX17048 gauge</td></tr>
+          <tr><td>SPI3</td><td>W5500 Ethernet + INT and RST</td></tr>
+          <tr><td>I2S</td><td>NS4168</td></tr>
+          <tr><td>Other</td><td>3 keys, WS2812 bar, tamper (RTC GPIO), dock detect</td></tr>
+        </tbody></table></div><p class="small muted">Pro is pin-tight. If the layout won’t close, move keys and light bar to an I2C expander.</p></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band" id="qr"><div class="wrap narrow">
+    <div class="head"><h2>QR format</h2><p class="lede">Standard UPI deep link, built on the box. Nothing is fetched from the internet to make a QR.</p></div>
+<pre class="code">upi://pay?pa=&lt;vpa&gt;&amp;pn=&lt;payee name&gt;&amp;am=40.07&amp;cu=INR
+         &amp;tr=SB7K2P9Q4M1X        // 12-char sale reference, random per QR
+         &amp;tn=Bill%201042          // bill number
+         [&amp;mc=&lt;MCC&gt;]              // Business tier, from the payment partner
+         [signed parameters as the payment partner requires]</pre>
+    <ul class="rule-list" style="margin-top:18px">
+      <li><span>Paise tag</span><span>Solo tier adds 1–99 paise so the phone can match a notification to one sale. Business tier doesn’t need it: the partner returns the reference.</span></li>
+      <li><span>Error correction</span><span>Level M. On Mandi’s 200-pixel screen a typical link is about 37 modules, so roughly 5 pixels per module.</span></li>
+      <li><span>Expiry</span><span>10 minutes on the box. A payment that arrives later is still matched to its own bill.</span></li>
+    </ul>
+  </div></section>
+
+  <section class="band band-sunk" id="ble"><div class="wrap">
+    <div class="head"><h2>Bluetooth protocol</h2><p class="lede">One GATT service. Messages are CBOR. Anything that changes money or settings carries an HMAC tag and a counter. UUIDs below are prototype values; generate your own before production.</p></div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Characteristic</th><th>UUID suffix</th><th>Direction</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td>Box info</td><td><code>…0001</code></td><td>read</td><td>model, firmware, serial, battery %, payee name hash</td></tr>
+        <tr><td>Sale event</td><td><code>…0002</code></td><td>notify, box → phone</td><td>{ref, amount_paise, bill, time, mode: qr | number}</td></tr>
+        <tr><td>Paid</td><td><code>…0003</code></td><td>write, phone → box</td><td>{ref, amount_paise, utr, counter, tag[16]}</td></tr>
+        <tr><td>Amount in</td><td><code>…0004</code></td><td>write, phone or billing → box</td><td>{amount_paise, bill, counter, tag[16]}</td></tr>
+        <tr><td>Config</td><td><code>…0005</code></td><td>write, owner only</td><td>{payee, name, language, volume, counter, tag}; payee change needs a key press and an on-screen confirm</td></tr>
+        <tr><td>Status</td><td><code>…0006</code></td><td>notify</td><td>state, phone link, printer, network</td></tr>
+        <tr><td>Log</td><td><code>…0007</code></td><td>read, paged</td><td>signed sales log since a given counter</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted" style="margin-top:10px">Service UUID (prototype): <code>5e4c0000-8a2f-4b8e-9d3a-51ba5b0c0000</code>. Pairing: LE Secure Connections, numeric comparison (the box shows 6 digits, the owner presses ✓). Per-pairing keys are stored in encrypted NVS, wrapped with a device key held in eFuse and used through the chip’s HMAC peripheral.</p>
+  </div></section>
+
+  <section class="band" id="usb"><div class="wrap narrow">
+    <div class="head"><h2>USB protocol for billing software</h2><p class="lede">Dukaan and Pro appear as a USB serial port. One line per command, newline-terminated.</p></div>
+<pre class="code">→ AMOUNT 24000 BILL 1042          // paise, bill number
+← QR SB7K2P9Q4M1X
+← PAID SB7K2P9Q4M1X 24000 531845297106
+← PENDING SB7K2P9Q4M1X
+← FAILED SB7K2P9Q4M1X DECLINED
+→ CANCEL
+← READY</pre>
+    <p class="muted small" style="margin-top:10px">Pro accepts the same commands as JSON on <code>POST /v1/sale</code> on the store network, with a per-counter token.</p>
+  </div></section>
+
+  <section class="band band-sunk" id="fw"><div class="wrap">
+    <div class="head"><h2>Firmware states</h2></div>
+    <ul class="rule-list">
+      <li><span>Boot → self-test</span><span>Check screen, keys, battery, flash signature. Show “Closed” image if the battery is below 5%.</span></li>
+      <li><span>Ready</span><span>Keypad active. Light off.</span></li>
+      <li><span>QR shown</span><span>New reference, 10-minute timer. Light blue. Sale event sent to phone.</span></li>
+      <li><span>Verifying</span><span>Phone reported the customer paid; waiting for signed PAID.</span></li>
+      <li><span>Paid</span><span>Green, voice, log entry. Back to Ready after 6 seconds or a key press.</span></li>
+      <li><span>Failed</span><span>Red for 5 seconds, then back to the same QR so the customer can retry.</span></li>
+      <li><span>Pending</span><span>Amber. Status checks at 90 s, then twice more within 2 hours. Sale stays open in the log.</span></li>
+      <li><span>Unconfirmed</span><span>Phone away. Amber flag on the sale until the phone returns and checks.</span></li>
+      <li><span>Number mode</span><span>Big-digit screen for 123PAY. Same reference and matching as a QR.</span></li>
+      <li><span>Pairing</span><span>Hold ✓ and ✕ for 5 s. Violet. 6-digit code.</span></li>
+      <li><span>Sleep</span><span>After 3 minutes idle: e-paper shows the shop name, radio stays connectable, wake on any key.</span></li>
+    </ul>
+  </div></section>
+
+  <section class="band" id="assy"><div class="wrap">
+    <div class="head"><h2>Assembly, in order</h2><p class="lede">Same sequence for all three models. See <a href="assembly.html">Inside the box</a> for where each part sits.</p></div>
+    <ol class="journey" style="list-style:none">
+      <li><span class="when">1</span><span><span class="lane l-bank">SMT line</span></span><div><h3 style="font-size:1.05rem">Board assembly</h3><p>Panelised boards, solder paste, pick and place, reflow, AOI. X-ray the ESP32 module pads on the first batches.</p></div></li>
+      <li><span class="when">2</span><span><span class="lane l-bank">Jig</span></span><div><h3 style="font-size:1.05rem">Flash test firmware, run board test</h3><p>Pogo jig on the test pads: power rails, charge current, keys, audio, BLE RSSI.</p></div></li>
+      <li><span class="when">3</span><span><span class="lane l-npci">Secure</span></span><div><h3 style="font-size:1.05rem">Burn eFuses, flash production firmware</h3><p>Secure boot key digest, flash encryption key, HMAC device key, then lock JTAG. Record serial ↔ device ID.</p></div></li>
+      <li><span class="when">4</span><span><span class="lane l-box">Bench</span></span><div><h3 style="font-size:1.05rem">Connect screen, battery, speaker</h3><p>FPC into connector and latch, battery plug, speaker plug. Foam pads on the battery.</p></div></li>
+      <li><span class="when">5</span><span><span class="lane l-box">Bench</span></span><div><h3 style="font-size:1.05rem">Front shell</h3><p>Glue lens or glass with waterproof tape, drop keypad in, fit light pipe and lamp diffuser.</p></div></li>
+      <li><span class="when">6</span><span><span class="lane l-box">Bench</span></span><div><h3 style="font-size:1.05rem">Close the box</h3><p>Board onto bosses, gasket in groove, rear shell on, screws to torque, tamper seal over one screw.</p></div></li>
+      <li><span class="when">7</span><span><span class="lane l-cust">End of line</span></span><div><h3 style="font-size:1.05rem">Final test</h3><p>Every key, screen pattern, voice in each language, light colours, BLE pairing with the line phone, sleep current, a ₹1 test sale in demo mode.</p></div></li>
+      <li><span class="when">8</span><span><span class="lane l-you">Pack</span></span><div><h3 style="font-size:1.05rem">Label and pack</h3><p>Rating label with serial, quick-start card, cable, hook or screws.</p></div></li>
+    </ol>
+  </div></section>
+
+  <section class="band band-sunk" id="test"><div class="wrap">
+    <div class="head"><h2>Factory test limits</h2><p class="lede">Starting points <span class="ev ev-a">assumed</span>; tighten after the first 100 units.</p></div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Test</th><th>Pass if</th></tr></thead><tbody>
+        <tr><td>3.3 V rail</td><td>3.25–3.35 V</td></tr>
+        <tr><td>Charge current</td><td>Mandi 420–520 mA; Dukaan, Pro per charger setting</td></tr>
+        <tr><td>Sleep current (Mandi)</td><td>Under 1.5 mA with BLE connectable</td></tr>
+        <tr><td>Keys</td><td>Every key read once, no doubles, ladder levels inside ±8%</td></tr>
+        <tr><td>Audio</td><td>Tone sweep heard by the jig microphone above threshold at 1 kHz</td></tr>
+        <tr><td>BLE</td><td>RSSI better than −60 dBm at 1 m from the line phone</td></tr>
+        <tr><td>Screen</td><td>Checkerboard and QR test image scanned by the line camera</td></tr>
+        <tr><td>Security</td><td>Secure boot enabled, flash encryption release mode, JTAG disabled (read from eFuse)</td></tr>
+      </tbody></table></div>
+  </div></section>
+
+  <section class="band" id="cert"><div class="wrap">
+    <div class="head"><h2>Certification and rules</h2><p class="lede">Confirm the current list with a BIS-recognised lab before launch. Sources are consultancy and lab pages, not the regulators themselves.</p></div>
+    <ul class="rule-list">
+      <li><span>WPC ETA</span><span>Radio approval for Bluetooth and Wi-Fi products, separate from BIS <span class="ev ev-r">reported</span>. Using pre-certified ESP32 modules helps the test report.</span></li>
+      <li><span>BIS CRS, battery</span><span>Lithium cells and packs need IS 16046 (Part 2) under the Compulsory Registration Scheme <span class="ev ev-r">reported</span>. Buy cells that already carry a BIS registration.</span></li>
+      <li><span>No charger in the box</span><span>Shipping only a cable avoids adding a power adapter to the certification scope and keeps the price down. Any phone charger works.</span></li>
+      <li><span>E-waste and battery EPR</span><span>Producer registration for e-waste and batteries <span class="ev ev-a">to confirm</span>.</span></li>
+      <li><span>Payments</span><span>The box shows a standard UPI QR. Business tier goes through an RBI-licensed payment aggregator, who certifies the merchant integration.</span></li>
+    </ul>
+    <div class="next"><a href="ecosystem.html"><span>Back</span><b>Ecosystem</b></a><a href="pricing.html" style="text-align:right"><span>Next</span><b>Pricing</b></a></div>
+  </div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

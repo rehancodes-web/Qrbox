@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SealBox Security</title>
+<meta name="description" content="Eight ways people cheat a payment counter and why each one fails on SealBox.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header id="site-head"></header>
+<main>
+  <section class="page-hero"><div class="wrap">
+    <span class="kicker">Security</span>
+    <h1>Eight ways to cheat a counter, and why each one fails</h1>
+    <p class="lede">UPI fraud cost ₹805 crore across 10.64 lakh cases in the first eight months of FY26 <span class="ev ev-r">reported</span>. At the counter it usually means a fake screenshot, a fake app or a swapped QR. Here is what each trick runs into.</p>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <ul class="rule-list">
+      <li><span>“See, I paid” with a screenshot</span><span>The box never looks at the customer’s phone. It stays blue until your bank confirms this sale.</span></li>
+      <li><span>A fake “payment received” voice</span><span>Fake UPI apps can play a soundbox-style announcement. SealBox never listens for sounds. Only a signed message can turn it green.</span></li>
+      <li><span>A stranger sends “PAID” over Bluetooth</span><span>Every confirmation carries a signature made with a key only your paired phone (or Pro’s store link) and the box hold. Anything else is dropped and logged.</span></li>
+      <li><span>Recording a real “PAID” and replaying it</span><span>Each message names the sale reference, the amount and a counter that only goes up. An old message matches neither.</span></li>
+      <li><span>Changing the UPI ID to someone else’s</span><span>The payee is locked in the box. A change needs the owner’s phone, a key press on the box and an on-screen confirm of the new name. Your name never leaves the screen.</span></li>
+      <li><span>Pasting a printed QR on top</span><span>The QR is light from a screen and changes every sale. A sticker would cover the amount and name, which customers notice.</span></li>
+      <li><span>Stealing the box and reflashing it</span><span>Secure boot only runs firmware we signed. Flash is encrypted. On Pro, opening the case wipes the keys.</span></li>
+      <li><span>Stealing your phone</span><span>The app needs your PIN or fingerprint to confirm, refund or change settings. Unpair the lost phone from any other phone on your account.</span></li>
+    </ul>
+  </div></section>
+
+  <section class="band band-sunk"><div class="wrap grid-2">
+    <div class="panel">
+      <h2 style="font-size:1.7rem">How “PAID” is built</h2>
+      <p class="muted">At pairing, the box and the phone agree a secret key using Bluetooth LE Secure Connections with a 6-digit code shown on both screens. The box keeps the key in encrypted flash, wrapped by a device key burned into the chip’s eFuses, which software can’t read.</p>
+<pre class="code">PAID {
+  ref:     "SB7K2P9Q4M1X"   // made by the box for this sale
+  amount:  4000             // paise
+  utr:     "531845297106"   // from the bank network
+  counter: 18342            // must be higher than the last
+  tag:     HMAC-SHA256(key, ref|amount|utr|counter)[0..16]
+}</pre>
+      <p class="muted">The box turns green only if the tag checks out, the reference and amount match the sale on screen, and the counter is new.</p>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:1.7rem">Protection by model</h2>
+      <div class="tw" style="border:0"><table class="t compact" style="min-width:0">
+        <thead><tr><th></th><th>Mandi</th><th>Dukaan</th><th>Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Signed PAID, replay counter</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Secure boot, flash encryption</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Key in eFuse (HMAC peripheral)</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Tamper seal on screw</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>Tamper switch wipes keys</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr>
+          <tr><td>Staff roles</td><td class="no">One phone</td><td>Owner + 3 staff</td><td>Cashier PINs, managers</td></tr>
+          <tr><td>Refund approval</td><td class="no">In app</td><td>Owner only</td><td>Manager PIN</td></tr>
+          <tr><td>Audit log</td><td>500 sales</td><td>5,000 sales</td><td>50,000 + console</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="head"><h2>Honest limits</h2><p class="lede">No counter device is perfect. These are the weak points we know about and how we handle them.</p></div>
+    <ul class="rule-list">
+      <li><span>Solo tier trusts your phone</span><span>It reads your own UPI app’s notification. A customer can’t fake that, but malware on your own phone could. Business tier doesn’t have this weakness, because the confirmation comes from the payment partner’s server.</span></li>
+      <li><span>The exact-amount check is manual</span><span>With only a basic phone, a person compares the SMS. It’s far harder to fool than a screenshot, but it’s not automatic.</span></li>
+      <li><span>Phone out of range</span><span>Sales can’t be confirmed until it’s back. The box shows amber and says so, instead of guessing.</span></li>
+      <li><span>Not yet audited</span><span>The design will get an independent security review before launch.</span></li>
+    </ul>
+    <div class="next"><a href="payments.html"><span>Back</span><b>How payments work</b></a><a href="ecosystem.html" style="text-align:right"><span>Next</span><b>Ecosystem</b></a></div>
+  </div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

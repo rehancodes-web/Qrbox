@@ -1,21 +1,37 @@
 # SealBox (Qrbox)
 
-A square UPI counter box for Indian MSMEs. You type the amount, the box shows a UPI QR with that amount locked in, and it turns green only when your bank has confirmed the money. The box has no SIM and no Wi-Fi: it pairs with the owner's phone over Bluetooth.
+A family of UPI QR boxes for Indian businesses. You type the amount, the box shows a UPI QR with that amount locked in, and it turns green only when your bank has confirmed the money. No SIM, no Wi-Fi in the small boxes, no monthly rent.
 
-**Status:** prototype concept. Not certified by NPCI or RBI. The demo QR on the site points to a placeholder UPI ID and cannot receive money.
+**Live site:** https://rehancodes-web.github.io/Qrbox/
 
-## What's here
+**Status:** prototype in development. Not certified by NPCI, RBI, BIS or WPC yet. Demo QR codes point to a placeholder UPI ID and cannot receive money.
 
-| Path | What it is |
+## Models
+
+| Model | Price (target) | For | Key hardware |
+|---|---|---|---|
+| Mandi | ₹899 | Carts, stalls, tea shops | ESP32-C3, 1.54" e-paper, 16 rubber keys, 1,000 mAh, night lamp |
+| Dukaan | ₹1,999 | Kirana, chemists, small restaurants | ESP32-S3, 3.2" IPS, 20 keys with Bill/Khata/123/Print, 18650, USB billing link |
+| Pro | ₹3,999 | Supermarkets, chains, busy restaurants | ESP32-S3, 4" 480×480 touch, Ethernet, NFC, 2×18650, tamper switch |
+
+## Site pages
+
+| Page | What it covers |
 |---|---|
-| `index.html` | Product website: live box demo, scroll-driven exploded teardown of all 7 layers, UPI payment journey and outcomes, foolproof screen states, security, feature-phone (Nokia) support, MSME features, comparison, pricing and FAQ. Open it in any browser; no build step. |
-| `research/rehanp_bluetooth_upi_qr_box.md` | Research and decision brief: problem graph, existing products, gap table, five candidate solutions, feasibility, hardware cost estimate, integrations and the build plan. |
+| `index.html` | Home, the three boxes |
+| `models.html` | How each kind of business runs, feature matrix, which to buy |
+| `mandi.html`, `dukaan.html`, `pro.html` | Interactive box simulator, features, foolproofing, specs |
+| `assembly.html` | Scroll-scrubbed exploded view of each model, every part numbered and explained |
+| `payments.html` | UPI payment journey and every outcome, with RBI/NPCI timelines |
+| `security.html` | Threats and defences, signed PAID message format |
+| `ecosystem.html` | What each model connects to, basic-phone support, developer interfaces |
+| `build.html` | Build plan, block diagrams, parts lists with costs, pin maps, QR format, BLE and USB protocols, firmware states, assembly, factory test, certification |
+| `pricing.html`, `faq.html`, `sources.html` | Buying information and sources |
 
-## Key ideas
+Shared code is in `assets/`: `site.css`, `site.js` (header, footer, QR helpers), `device.js` (box simulators), `teardown.js` (exploded-view engine and model geometry).
 
-- **Signed "PAID":** the box shows green only for a confirmation signed by the paired phone for that exact sale reference, amount and counter. Fake screenshots, fake soundbox sounds and spoofed Bluetooth messages can't trigger it.
-- **Locked payee:** the UPI ID is stored in the box and the payee name is always on screen.
-- **Two verification tiers:** Business (merchant account through a licensed payment aggregator, server-confirmed) and Solo (personal UPI ID, matched from the owner's UPI app notification with a unique paise value).
-- **Feature phones:** a one-button mode shows the number and amount in big digits for UPI 123PAY customers; Row Mode and SMS Link (Bluetooth MAP, still to be tested on real handsets) for owners with feature phones.
+## Research
 
-Figures on the site are tagged *reported* (with sources), *derived*, or *assumed/target*. Prices are proposals.
+`research/rehanp_bluetooth_upi_qr_box.md` is the original research and decision brief.
+
+Figures on the site are tagged *reported* (with sources), *derived*, or *assumed/target*. Prices and parts costs are estimates until supplier quotes are in.

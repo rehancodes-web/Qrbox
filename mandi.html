@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SealBox Mandi</title>
+<meta name="description" content="SealBox Mandi: a ₹899 UPI box for vegetable carts and street stalls, with an e-paper screen readable in full sun.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="m-mandi">
+<header id="site-head"></header>
+<main>
+  <section class="page-hero"><div class="wrap demo">
+    <div><div id="dev"></div><div class="voice" id="voice" aria-live="polite"></div></div>
+    <div class="stack">
+      <span class="kicker"><span class="swatch"></span>SealBox Mandi · ₹899</span>
+      <h1>The ₹899 box for a vegetable cart</h1>
+      <p class="lede">A white e-paper screen you can read in the noon sun, sixteen rubber keys, a loud voice and a battery that lasts the week. It works with a cheap Android phone, and it still works if you only have a basic phone.</p>
+      <div class="controls" id="ctl"><p class="small muted">Type an amount on the box (or your keyboard), press ✓, then try what happens next.</p></div>
+      <pre class="log" id="log" aria-live="polite"></pre>
+    </div>
+  </div></section>
+
+  <section class="band band-sunk"><div class="wrap">
+    <div class="head"><h2>Built for a day at the mandi</h2><p class="lede">The vendor buys stock at dawn, sells through a morning and an evening rush, has no plug at the stall, and often can’t touch a phone with wet or dirty hands. Every part of Mandi follows from that.</p></div>
+    <div class="grid-3">
+      <div class="panel"><h3>Reads like paper</h3><p class="muted">E-paper reflects light instead of glowing, so it gets clearer in bright sun. A phone screen does the opposite. At night, the built-in lamp lights the screen and keys.</p></div>
+      <div class="panel"><h3>A week per charge</h3><p class="muted">E-paper only uses power when the picture changes. Charge it on Sunday with any phone charger and sell all week <span class="ev ev-a">target 5–7 days</span>.</p></div>
+      <div class="panel"><h3>Nothing to learn</h3><p class="muted">Type the amount, press the green key. There are no menus on the box. Settings live in the phone app, set once by you or the person who sold you the box.</p></div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="head"><h2>What’s on the box, and why</h2></div>
+    <ul class="rule-list">
+      <li><span>1.54" e-paper screen</span><span>200 × 200 pixels, black on white. Shows the QR, the amount, your shop name and the bill count. Keeps a “Closed” picture when switched off, so an old QR is never left on screen.</span></li>
+      <li><span>Status light</span><span>Blue while waiting, green when paid, amber while the bank is checking, red if it failed. Visible from across the stall.</span></li>
+      <li><span>Green ✓ key, bottom right</span><span>Where the thumb rests. Press it with no amount and the box offers to repeat the last amount, handy when everyone is buying the same ₹40 kilo.</span></li>
+      <li><span>Red ✕ key</span><span>Cancels anything, from any screen.</span></li>
+      <li><span>123 key</span><span>Shows your mobile number and the amount in big digits for customers who pay with UPI 123PAY on a basic phone.</span></li>
+      <li><span>Volume key</span><span>Tap to repeat the last “₹40 mil gaye”. Hold to change the volume.</span></li>
+      <li><span>00 key</span><span>Amounts at a stall are whole rupees, so there’s no decimal point to mistype. ₹1,500 is 1, 5, 00.</span></li>
+      <li><span>1 W speaker</span><span>Says the amount received in Hindi and one regional language you choose.</span></li>
+      <li><span>Night lamp</span><span>Two white LEDs above the screen for evening markets.</span></li>
+      <li><span>USB-C, facing down</span><span>Any phone charger. Facing down so rain doesn’t run in.</span></li>
+      <li><span>Hook slot</span><span>Hang it on the cart pole at eye level, or stand it on the cart.</span></li>
+      <li><span>Splash-proof body</span><span>Sealed rubber keypad and gasket, IPX4 target. Bright marigold so it’s hard to leave behind.</span></li>
+    </ul>
+  </div></section>
+
+  <section class="band band-sunk"><div class="wrap grid-2">
+    <div class="panel">
+      <h2 style="font-size:1.7rem">Foolproof for ₹899</h2>
+      <ul>
+        <li><strong>Green only for real money.</strong> The box needs a signed message from your phone for that exact sale. Screenshots and fake sounds do nothing.</li>
+        <li><strong>Large amounts ask twice.</strong> Anything above ₹2,000 needs a second ✓, so a slipped finger can’t ask for ₹4,000.</li>
+        <li><strong>QR expires.</strong> After 10 minutes the box goes back to the keypad.</li>
+        <li><strong>Phone away?</strong> The QR still works and money still reaches your bank. The light turns amber and the box confirms when the phone comes back.</li>
+        <li><strong>Battery low.</strong> Says “charge karein” at 20% and 10%, and finishes any payment in progress before sleeping.</li>
+        <li><strong>Can’t be re-pointed.</strong> Your UPI ID is locked in the box. Changing it needs your phone plus a button press on the box.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:1.7rem">Three ways to confirm payments</h2>
+      <ul>
+        <li><strong>With your Android phone.</strong> The Mandi app reads the payment notification from your own UPI app and sends the box a signed “paid”. Works on low-cost phones; the app is under 10 MB <span class="ev ev-a">target</span>.</li>
+        <li><strong>With a neighbour’s phone (Row Mode).</strong> One smartphone in the row confirms for up to 8 boxes. Each box keeps its own UPI ID.</li>
+        <li><strong>With only a basic phone.</strong> The box adds a unique paise amount, like ₹40.07. Look for that exact amount in your bank SMS and press ✓. The box keeps the day’s count.</li>
+      </ul>
+      <p class="callout c-info">PM SVANidhi gives eligible vendors cashback of up to ₹1,600 on digital transactions <span class="ev ev-r">reported</span>, which can cover most of the box.</p>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="head"><h2>Specifications</h2></div>
+    <div class="tw"><table class="t compact" style="min-width:0">
+      <tbody>
+        <tr><td>Size and weight</td><td>96 × 104 × 24 mm, about 160 g <span class="ev ev-a">target</span></td></tr>
+        <tr><td>Screen</td><td>1.54" e-paper, 200 × 200, partial refresh about 0.3 s, full refresh about 1.5 s</td></tr>
+        <tr><td>Processor</td><td>ESP32-C3 (RISC-V, Bluetooth LE 5), 4 MB flash, secure boot, flash encryption</td></tr>
+        <tr><td>Keys</td><td>16 silicone keys with carbon contacts, tactile dot on 5</td></tr>
+        <tr><td>Sound</td><td>28 mm 1 W speaker, I2S amplifier, 2 voice languages stored</td></tr>
+        <tr><td>Battery</td><td>1,000 mAh LiPo with protection board, USB-C charging at 500 mA</td></tr>
+        <tr><td>Connection</td><td>Bluetooth LE to one phone; Row Mode hub; no SIM, no Wi-Fi</td></tr>
+        <tr><td>Body</td><td>ABS + PC, UV-stable, IPX4 splash target, hook slot, reset pinhole</td></tr>
+        <tr><td>Sales log</td><td>Last 500 sales on the box</td></tr>
+        <tr><td>In the box</td><td>SealBox Mandi, USB-C cable, hook, quick-start card in Hindi and English</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns" style="margin-top:20px"><a class="btn" href="assembly.html#mandi">Take Mandi apart</a><a class="btn line" href="build.html#bom">See the parts list</a></div>
+    <div class="next"><a href="models.html"><span>Back</span><b>All models</b></a><a href="dukaan.html" style="text-align:right"><span>Next</span><b>SealBox Dukaan</b></a></div>
+  </div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/device.js"></script>
+<script>SB.Device(document.getElementById("dev"),"mandi",{amount:"40",controls:document.getElementById("ctl"),log:document.getElementById("log"),voice:document.getElementById("voice")});</script>
+</body>
+</html>

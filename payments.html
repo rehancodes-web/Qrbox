@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How SealBox Payments Work</title>
+<meta name="description" content="Every step of a UPI payment from the customer's phone to your bank, and what SealBox shows when a payment succeeds, fails or gets stuck.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header id="site-head"></header>
+<main>
+  <section class="page-hero"><div class="wrap">
+    <span class="kicker">How payments work</span>
+    <h1>What happens in the seconds after a scan</h1>
+    <p class="lede">A UPI payment passes through the customer’s phone, their bank, NPCI’s switch and your bank before anything reaches the box. Here is each hop, how long it takes, and where SealBox fits.</p>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="btns" style="align-items:center;margin-bottom:8px">
+      <div class="seg" role="group" aria-label="Verification tier"><button type="button" id="tBiz" aria-pressed="true">Business tier, merchant account</button><button type="button" id="tSolo" aria-pressed="false">Solo tier, personal UPI ID</button></div>
+      <button class="btn sm line" type="button" id="play">Play the journey</button>
+    </div>
+    <p class="small muted" style="margin:8px 0 20px">Mandi usually runs Solo. Dukaan runs either. Pro runs Business, and on the store network it skips the phone step entirely.</p>
+    <ol class="journey" id="j"></ol>
+    <p class="small muted" style="margin-top:14px">Times are typical <span class="ev ev-a">assumed</span>. NPCI cut the response time for UPI pay requests from 30 to 15 seconds in 2025 <span class="ev ev-r">reported</span>.</p>
+  </div></section>
+
+  <section class="band band-sunk"><div class="wrap">
+    <div class="head"><h2>Every outcome, and what to do</h2><p class="lede">Most payments succeed in seconds. The rest fall into a few known cases with rules set by RBI and NPCI.</p></div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>What happened</th><th>Box shows</th><th>What you do</th><th>Rules and timelines</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Paid</strong></td><td><span class="pill p-ok">Green, “₹40 mil gaye”</span></td><td>Hand over the goods.</td><td>Both banks share a 12-digit UTR. The box stores it with the bill number.</td></tr>
+        <tr><td><strong>Declined</strong> (wrong PIN, low balance, limit)</td><td><span class="pill p-bad">Red, “Not paid”</span></td><td>Ask the customer to try again or pay another way.</td><td>A declined payment is never debited.</td></tr>
+        <tr><td><strong>Pending</strong> (bank slow or timed out)</td><td><span class="pill p-warn">Amber, “Checking”</span></td><td>Don’t hand over goods yet. For a regular customer, note it and settle later.</td><td>First status check after about 90 seconds, at most 3 checks within about 2 hours (NPCI, April 2025) <span class="ev ev-r">reported</span>. SealBox follows this schedule.</td></tr>
+        <tr><td><strong>Customer debited, you never got it</strong></td><td><span class="pill p-warn">Amber, then “Not received”</span></td><td>Tell the customer it reverses on its own. Show them the reference on the box.</td><td>RBI 2019: auto-reversal by T+1 when the receiving account can’t be credited, ₹100 a day compensation for delay. A merchant-payment case is listed at T+5 <span class="ev ev-r">reported</span>; NPCI handles merchant cases through disputes.</td></tr>
+        <tr><td><strong>Paid twice</strong> for one bill</td><td><span class="pill p-info">Blue, “Paid twice”</span></td><td>Refund the extra from the app.</td><td>Both payments carry the same sale reference, so the box can tell.</td></tr>
+        <tr><td><strong>Wrong amount arrived</strong></td><td><span class="pill p-warn">Amber, “Got ₹4, expected ₹40”</span></td><td>Ask for the balance, or refund and retry.</td><td>Only in Solo tier, with apps that let the payer edit the amount.</td></tr>
+        <tr><td><strong>Late payment</strong> for an old QR</td><td><span class="pill p-info">Logged to its own bill</span></td><td>Nothing. It’s matched to the right bill automatically.</td><td>Each QR has its own reference.</td></tr>
+        <tr><td><strong>You refund</strong></td><td>Log entry</td><td>Owner app (or manager PIN on Pro) → sale → Refund.</td><td>Business tier uses the partner’s refund. NPCI’s UDIR system supports real-time merchant refunds <span class="ev ev-r">reported</span>.</td></tr>
+        <tr><td><strong>Customer complains</strong></td><td>Log entry</td><td>Export the sale record: amount, time, UTR, bill, cashier.</td><td>Chargebacks are accepted or rejected automatically from the bank’s response in the next settlement cycle (NPCI OC 213, 2025) <span class="ev ev-r">reported</span>.</td></tr>
+        <tr><td><strong>Money reaches your bank</strong></td><td>—</td><td>Check the settlement view.</td><td>Business tier: aggregators credit merchants by the next banking day, T+1 <span class="ev ev-r">reported</span>. Solo tier: instant.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted" style="margin-top:12px">Some reports disagree on merchant refund timelines. Confirm with your bank or payment partner before quoting them to a customer.</p>
+  </div></section>
+
+  <section class="band"><div class="wrap grid-2">
+    <div class="panel"><h3>Fees</h3><ul>
+      <li><strong>Customers</strong> never pay a fee.</li>
+      <li><strong>Solo tier</strong> payments into a personal account stay free while you’re a small merchant: up to ₹1 lakh a month, moved to merchant category after three months above it <span class="ev ev-r">reported</span>.</li>
+      <li><strong>Business tier</strong> follows the payment partner’s rates. Reports say 0.4% applies to merchant payments above ₹2,000 from 15 October 2026, with small-merchant QR payments staying free <span class="ev ev-r">reported</span>.</li>
+    </ul></div>
+    <div class="panel"><h3>What SealBox never does</h3><ul>
+      <li><strong>Never holds your money.</strong> Payments go bank to bank.</li>
+      <li><strong>Never sees a UPI PIN.</strong> It’s typed on the customer’s phone and goes encrypted to their bank.</li>
+      <li><strong>Never sends payment requests.</strong> Person-to-person collect requests ended on 1 October 2025 <span class="ev ev-r">reported</span>. SealBox only shows a QR the customer chooses to scan.</li>
+    </ul></div>
+  </div>
+  <div class="wrap"><div class="next"><a href="assembly.html"><span>Back</span><b>Inside the box</b></a><a href="security.html" style="text-align:right"><span>Next</span><b>Security</b></a></div></div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var J={biz:[
+    ["0.0 s","l-box","SealBox","You type ₹40 and press ✓","The box makes a QR with the amount, your name, the bill number and a one-time sale reference. Nothing leaves the box."],
+    ["~1 s","l-cust","Customer’s phone","Customer scans","Their UPI app shows your business name and ₹40. The amount is fixed by the QR."],
+    ["~3 s","l-cust","Customer’s phone","Customer enters UPI PIN","Encrypted on their phone and sent only to their bank."],
+    ["~3.5 s","l-bank","Customer’s bank","Bank checks and debits","PIN, balance and limits checked, ₹40 debited."],
+    ["~4 s","l-npci","NPCI switch","NPCI routes it","The switch passes the payment to your side. Both sides share a 12-digit UTR."],
+    ["~4.5 s","l-bank","Payment partner","Your partner bank credits","Marks your sale reference as paid."],
+    ["~5 s","l-you","SealBox server","Signed alert from the partner","The server checks the signature, reference and amount."],
+    ["~5.5 s","l-you","Your phone or store network","“PAID” is signed","Your phone, or Pro itself on the store network, signs PAID(reference, ₹40, UTR, counter) with the key it shares with the box."],
+    ["~6 s","l-box","SealBox","Box turns green","Signature, reference, amount and counter all check out. Green light, “₹40 mil gaye”."],
+    ["Next banking day","l-bank","Your bank account","Money settles","The partner pays the day’s sales into your account by T+1."]],
+   solo:[
+    ["0.0 s","l-box","SealBox","You type ₹40 and press ✓","The box makes a QR for your personal UPI ID with a unique paise value, such as ₹40.07."],
+    ["~1 s","l-cust","Customer’s phone","Customer scans","Their UPI app shows your name and ₹40.07."],
+    ["~3 s","l-cust","Customer’s phone","Customer enters UPI PIN","Sent encrypted to their bank only."],
+    ["~3.5 s","l-bank","Customer’s bank","Bank checks and debits","₹40.07 debited."],
+    ["~4 s","l-npci","NPCI switch","NPCI routes it","To your bank, with a UTR."],
+    ["~4.5 s","l-bank","Your bank","Your account is credited","Instantly."],
+    ["~5 s","l-you","Your phone","Your UPI app shows a notification","“Received ₹40.07”."],
+    ["~5.5 s","l-you","Your phone","SealBox app matches it","Matches ₹40.07 and the time window to the sale, signs PAID for the box."],
+    ["~6 s","l-box","SealBox","Box turns green","“₹40 mil gaye”."],
+    ["Instant","l-bank","Your bank account","Already settled","No waiting."]]};
+  var tier="biz",T=[];
+  function render(){document.getElementById("j").innerHTML=J[tier].map(function(r){return '<li><span class="when">'+r[0]+'</span><span><span class="lane '+r[1]+'">'+r[2]+'</span></span><div><h3 style="font-size:1.05rem">'+r[3]+'</h3><p>'+r[4]+'</p></div></li>';}).join("");}
+  function stop(){T.forEach(clearTimeout);T=[];document.querySelectorAll(".journey li").forEach(function(l){l.classList.remove("play");});}
+  function set(t){tier=t;document.getElementById("tBiz").setAttribute("aria-pressed",String(t==="biz"));document.getElementById("tSolo").setAttribute("aria-pressed",String(t==="solo"));stop();render();}
+  document.getElementById("tBiz").onclick=function(){set("biz");};
+  document.getElementById("tSolo").onclick=function(){set("solo");};
+  document.getElementById("play").onclick=function(){stop();var L=[].slice.call(document.querySelectorAll(".journey li")),d=SB.reduce?150:900;
+    L.forEach(function(li,i){T.push(setTimeout(function(){L.forEach(function(x){x.classList.remove("play");});li.classList.add("play");},i*d));});
+    T.push(setTimeout(function(){L.forEach(function(x){x.classList.remove("play");});},L.length*d+1400));};
+  render();
+})();
+</script>
+</body>
+</html>

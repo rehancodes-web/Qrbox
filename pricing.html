@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SealBox Pricing</title>
+<meta name="description" content="SealBox prices: Mandi ₹899, Dukaan ₹1,999, Pro ₹3,999. Bought once, no rent.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
+.calc label{display:grid;gap:6px;font-size:.92rem;color:var(--ink-2)}
+.calc select,.calc input{font:500 1rem var(--f-body);padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+.calc output{font:800 1.5rem/1.2 var(--f-display)}
+</style>
+</head>
+<body>
+<header id="site-head"></header>
+<main>
+  <section class="page-hero"><div class="wrap">
+    <span class="kicker">Pricing</span>
+    <h1>Buy it once. No rent.</h1>
+    <p class="lede">These are launch targets for the pilot, set close to what each box costs to make so a vegetable seller can afford one. Payment fees, where they apply, are set by RBI and NPCI rules and charged by the payment partner, not by us.</p>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap grid-3">
+    <div class="model-col m-mandi"><span class="model-name">Mandi</span><div class="big-price">₹899</div><p class="tagline">One box, one phone, a week per charge.</p>
+      <ul><li>Box, USB-C cable, hook</li><li>Mandi app, Row Mode, exact-amount check</li><li>Solo tier: your personal UPI ID, no fees</li><li>6-month replacement warranty</li></ul>
+      <p class="small muted">Costs about ₹670 to make <span class="ev ev-a">assumed</span>.</p></div>
+    <div class="model-col m-dukaan"><span class="model-name">Dukaan</span><div class="big-price">₹1,999</div><p class="tagline">One counter, owner + 3 staff.</p>
+      <ul><li>Box, cable, wall screws</li><li>Owner app with khata, staff phones, printer and billing link</li><li>Solo or Business tier</li><li>1-year replacement warranty</li></ul>
+      <p class="small muted">Costs about ₹1,091 to make <span class="ev ev-a">assumed</span>.</p></div>
+    <div class="model-col m-pro"><span class="model-name">Pro</span><div class="big-price">₹3,999 <small>+ ₹199/month console, optional</small></div><p class="tagline">Many counters, one view.</p>
+      <ul><li>Box, VESA plate, cable</li><li>Local API, LAN, cashier roles</li><li>Console for all stores, optional</li><li>Pro Dock with printer ₹2,499 <span class="ev ev-a">proposed</span></li><li>1-year warranty, next-day swap in metros</li></ul>
+      <p class="small muted">Costs about ₹2,260 to make <span class="ev ev-a">assumed</span>.</p></div>
+  </div></section>
+
+  <section class="band band-sunk"><div class="wrap">
+    <div class="head"><h2>When does it pay for itself?</h2></div>
+    <div class="calc">
+      <label for="cm">Model<select id="cm"><option value="899|0">Mandi, ₹899</option><option value="1999|0" selected>Dukaan, ₹1,999</option><option value="3999|199">Pro, ₹3,999 + ₹199/month</option></select></label>
+      <label for="cr">Soundbox rent you pay today, ₹ a month<input id="cr" type="number" inputmode="numeric" min="0" max="5000" step="5" value="125"></label>
+      <label for="cl">Money lost to fake payments, ₹ a month (your guess)<input id="cl" type="number" inputmode="numeric" min="0" max="100000" step="50" value="100"></label>
+      <div><span class="small muted">Pays for itself in</span><br><output id="co" for="cm cr cl">—</output></div>
+    </div>
+    <p class="small muted" style="margin-top:12px">₹125 a month is the soundbox rent Jio cited when it launched JioSoundPay <span class="ev ev-r">reported</span>. The result is <span class="ev ev-d">derived</span> from your inputs.</p>
+  </div></section>
+
+  <section class="band"><div class="wrap grid-2">
+    <div class="panel"><h3>Ways to pay for the box</h3><ul>
+      <li><strong>Upfront</strong>, from the website or a dealer.</li>
+      <li><strong>Through market associations</strong>: bulk orders for a whole mandi row, with Row Mode set up on the day.</li>
+      <li><strong>PM SVANidhi cashback</strong>: eligible vendors can earn up to ₹1,600 on digital transactions <span class="ev ev-r">reported</span>, more than the price of a Mandi.</li>
+    </ul></div>
+    <div class="panel"><h3>Payment fees, for reference</h3><ul>
+      <li><strong>Solo tier:</strong> none, while monthly UPI receipts stay under ₹1 lakh <span class="ev ev-r">reported</span>.</li>
+      <li><strong>Business tier:</strong> the partner’s rate. Most UPI payments are 0%; reports say 0.4% applies to merchant payments above ₹2,000 from 15 October 2026 <span class="ev ev-r">reported</span>.</li>
+      <li><strong>Customers:</strong> never pay a fee.</li>
+    </ul></div>
+  </div>
+  <div class="wrap"><div class="next"><a href="build.html"><span>Back</span><b>Build guide</b></a><a href="faq.html" style="text-align:right"><span>Next</span><b>FAQ</b></a></div></div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  function calc(){
+    var v=document.getElementById("cm").value.split("|"),price=+v[0],sub=+v[1];
+    var save=Math.max(0,+document.getElementById("cr").value||0)+Math.max(0,+document.getElementById("cl").value||0)-sub;
+    var o=document.getElementById("co");
+    if(save<=0){o.textContent="No saving at these numbers";return;}
+    var mo=Math.ceil(price/save);o.textContent=mo+(mo===1?" month":" months");
+  }
+  ["cm","cr","cl"].forEach(function(id){document.getElementById(id).addEventListener("input",calc);});calc();
+})();
+</script>
+</body>
+</html>
