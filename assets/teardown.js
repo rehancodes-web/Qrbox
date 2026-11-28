@@ -9,7 +9,9 @@ var T=window.THREE;
 function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);return "#"+((1<<24)+(Math.min(255,r)<<16)+(Math.min(255,g)<<8)+Math.min(255,b)).toString(16).slice(1);}
 
 /* ---- 3D primitives (same signatures the part data was written against) ---- */
-var LAYER=0, PENDING=[];
+var LAYER=0, PENDING=[], CUR_R=0;
+function rshape(u0,v0,u1,v1,r,s){r=Math.max(0,Math.min(r||0,(u1-u0)/2,(v1-v0)/2));s=s||new T.Shape();var x0=u0,x1=u1,y0=-v1,y1=-v0;
+  s.moveTo(x0+r,y0);s.lineTo(x1-r,y0);if(r)s.quadraticCurveTo(x1,y0,x1,y0+r);s.lineTo(x1,y1-r);if(r)s.quadraticCurveTo(x1,y1,x1-r,y1);s.lineTo(x0+r,y1);if(r)s.quadraticCurveTo(x0,y1,x0,y1-r);s.lineTo(x0,y0+r);if(r)s.quadraticCurveTo(x0,y0,x0+r,y0);return s;}
 function mat(color,o){
   o=o||{};var m=new T.MeshLambertMaterial({color:color,side:o.side||T.FrontSide});
   if(o.op!=null&&o.op<1){m.transparent=true;m.opacity=o.op;m.depthWrite=false;}
@@ -17,9 +19,11 @@ function mat(color,o){
   m.userData.baseOp=m.opacity;return m;
 }
 var EDGE=new T.LineBasicMaterial({color:0x000000,transparent:true,opacity:.28});
-function edges(g,geo,o){if(o&&o.op!=null&&o.op<1)return;var l=new T.LineSegments(new T.EdgesGeometry(geo),EDGE.clone());l.userData.baseOp=.28;g.add(l);return l;}
+function edges(g,geo,o){if(o&&o.op!=null&&o.op<1)return;var l=new T.LineSegments(new T.EdgesGeometry(geo,30),EDGE.clone());l.userData.baseOp=.28;g.add(l);return l;}
 function slab(g,r,z,h,c,o){
   o=o||{};var w=r[2]-r[0],d=r[3]-r[1];
+  if(o.r){var sh=rshape(r[0],r[1],r[2],r[3],o.r),eg=new T.ExtrudeGeometry(sh,{depth:Math.max(h,.05),bevelEnabled:false,curveSegments:10});
+    var tp=mat(o.top||c,o),sd=mat(shade(c,.86),o);if(o.noTop)tp.visible=false;var em=new T.Mesh(eg,[tp,sd]);em.position.z=z;g.add(em);var ee=edges(g,eg,o);if(ee)ee.position.z=z;return em;}
   var geo=new T.BoxGeometry(w,d,Math.max(h,.05));
   var side=mat(shade(c,.86),o),top=mat(o.top||c,o),bot=mat(shade(c,.7),o);
   if(o.noTop)top.visible=false;
@@ -41,10 +45,10 @@ var A={
 var GOLD="#C9A54A",CHIP="#24292C",SILVER="#B9C1C5",BEIGE="#E3D4A2",WHITE="#EEF0EF";
 var SHELL="#33322F",SHELL_TOP="#3B3A37",SHELL_IN="#1E1D1B";
 function shellTray(g,fp,h,inset,bosses){
-  slab(g,fp,0,h,SHELL,{top:SHELL_TOP});
-  var f=flat(g,h);A.rect(f,fp[0]+inset,fp[1]+inset,fp[2]-fp[0]-2*inset,fp[3]-fp[1]-2*inset,SHELL_IN,4);
+  slab(g,fp,0,h,SHELL,{top:SHELL_TOP,r:CUR_R});
+  var f=flat(g,h);A.rect(f,fp[0]+inset,fp[1]+inset,fp[2]-fp[0]-2*inset,fp[3]-fp[1]-2*inset,SHELL_IN,Math.max(4,CUR_R-inset));
   bosses.forEach(function(p){A.circ(f,p[0],p[1],3.2,"#4A4844");A.circ(f,p[0],p[1],1.1,"#111");});
-  A.rect(f,fp[0]+inset-1.4,fp[1]+inset-1.4,fp[2]-fp[0]-2*inset+2.8,fp[3]-fp[1]-2*inset+2.8,"none",5,{stroke:"#6A665F","stroke-width":.5,"stroke-dasharray":"2 1.5"});
+  A.rect(f,fp[0]+inset-1.4,fp[1]+inset-1.4,fp[2]-fp[0]-2*inset+2.8,fp[3]-fp[1]-2*inset+2.8,"none",Math.max(5,CUR_R-inset+1.4),{stroke:"#6A665F","stroke-width":.5,"stroke-dasharray":"2 1.5"});
   return f;
 }
 // A dark recess on an outer face. face.f: "front" (bottom edge, v=v1), "back" (top edge, v=v0), "right" (u=u1), "left" (u=u0).
@@ -56,8 +60,8 @@ function sideCut(g,face,a,b,z0,z1,fill){
 }
 function frontShell(g,fp,z0,h,holes,extra){
   function rp(q,s){s.moveTo(q[0],-q[1]);s.lineTo(q[2],-q[1]);s.lineTo(q[2],-q[3]);s.lineTo(q[0],-q[3]);s.lineTo(q[0],-q[1]);return s;}
-  var shape=rp(fp,new T.Shape());holes.forEach(function(q){shape.holes.push(rp([q[0],q[3],q[2],q[1]],new T.Path()));});
-  var geo=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});
+  var shape=CUR_R?rshape(fp[0],fp[1],fp[2],fp[3],CUR_R):rp(fp,new T.Shape());holes.forEach(function(q){shape.holes.push(q[4]?rshape(q[0],q[1],q[2],q[3],q[4],new T.Path()):rp([q[0],q[3],q[2],q[1]],new T.Path()));});
+  var geo=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:10});
   var mesh=new T.Mesh(geo,[mat(SHELL_TOP),mat(SHELL)]);mesh.position.z=z0;g.add(mesh);
   var e=edges(g,geo);if(e)e.position.z=z0;
   var f=flat(g,z0+h);if(extra)extra(f);return f;
@@ -67,8 +71,8 @@ var MODELS={};
 
 /* MANDI: 72 x 122 x 20 mm, Bluetooth only, 16 rubber keys */
 (function(){
-  var KU=[-23.25,-7.75,7.75,23.25], KV=[5,19.6,34.2,48.8], R=6.3;
-  var leg=[["1","2","3","✕"],["4","5","6","⌫"],["7","8","9","123"],["VOL","0","00","✓"]];
+  var KU=[-24.3,-8.1,8.1,24.3], KV=[10.25], R=8.1;
+  var leg=[["−","+","✕","✓"]];
   var fp=[-36,-61,36,61];
   // Assembled look: dark key wells and screen window, keycaps standing proud of the shell top (z 19).
   function closed(g){
@@ -76,35 +80,35 @@ var MODELS={};
     A.rect(f,-29.4,-50.8,58.8,39.6,HOLE);
     A.rect(f,-28.65,-50.1,57.3,38.2,"#E8E7DF");A.qr(f,-18,-49.1,36,"#151515","#E8E7DF");
     el("path",{d:"M-24 -12 L-4 -50 L4 -50 L-16 -12 Z",fill:"rgba(255,255,255,.18)"},f);
-    KV.forEach(function(v){KU.forEach(function(u){A.rect(f,u-6.6,v-6.6,13.2,13.2,HOLE,1.2);});});
+    KV.forEach(function(v){KU.forEach(function(u){A.circ(f,u,v,7.9,HOLE);});});
     KV.forEach(function(v,ri){KU.forEach(function(u,ci){
-      var c=(ri===3&&ci===3)?"#3E8E5A":(ri===0&&ci===3)?"#D9631B":"#CFCBC3";
-      slab(g,[u-R*.86,v-R*.86,u+R*.86,v+R*.86],19,1.2,c,{top:shade(c,1.06)});
-      var k=flat(g,20.2);A.circ(k,u,v,R*.8,shade(c,1.08));var L=leg[ri][ci];A.text(k,u,v,L,L.length>1?2.6:4.2,(c==="#CFCBC3")?"#262523":"#FFFFFF");
+      var c=ci===3?"#3E8E5A":ci===2?"#D9631B":"#CFCBC3";
+      slab(g,[u-R*.86,v-R*.86,u+R*.86,v+R*.86],19,1.2,c,{top:shade(c,1.06),r:R*.86});
+      var k=flat(g,20.2);A.circ(k,u,v,R*.8,shade(c,1.08));var L=leg[ri][ci];A.text(k,u,v,L,6,(c==="#CFCBC3")?"#262523":"#FFFFFF");
       if(L==="5")A.circ(k,u,v+2.7,.55,"#262523");
     });});
   }
-  MODELS.mandi={name:"Mandi",fp:fp,gap:28,lift:40,closed:closed,dims:"72 × 122 × 20 mm",
+  MODELS.mandi={name:"Mandi",fp:fp,round:24,gap:28,lift:40,closed:closed,dims:"72 × 122 × 20 mm",
   layers:[
    {name:"Rear shell",sub:"graphite PC + ABS, hook slot",draw:function(g){
-      var f=shellTray(g,fp,15.6,3,[[-30,-55],[30,-55],[-30,55],[30,55]]);
+      var f=shellTray(g,fp,15.6,3,[[-24,-47],[24,-47],[-24,47],[24,47]]);
       for(var i=0;i<5;i++)A.rect(f,7+i*4.4,-40,1.6,14,"#0E0E0D",.8);
       A.rect(f,-26,2,40,1.2,"#2A2926");A.rect(f,-26,36,40,1.2,"#2A2926");
       A.rect(f,-20,-24,30,12,"#2A2926",2);
       sideCut(g,{f:"front",v:61},-4.5,4.5,4.5,7.7);
-      sideCut(g,{f:"right",u:36},-56,-48,7,10,"#141413");
+      sideCut(g,{f:"right",u:36},-30,-22,7,10,"#141413");
     },calls:[
       [-20,10,13,"Rear shell","graphite PC + ABS, 2 mm walls","Matte graphite hides dirt and scratches on a cart. Fine texture, UV-stable."],
-      [30,55,13,"Screw bosses ×4","M2 × 6, tamper seal on one","A paper seal over one screw shows if the box was opened."],
+      [24,47,13,"Screw bosses ×4","M2 × 6, tamper seal on one","A paper seal over one screw shows if the box was opened."],
       [16,-33,13,"Speaker slots","rear-firing, mesh behind","Five slots with a dust and water mesh behind them."],
       [0,61,6,"USB-C opening","bottom edge, faces down","Faces down so rain doesn’t run in. Any phone charger works."],
-      [36,-52,8.5,"Hook slot","hang it on the cart pole","A moulded slot for a string, hook or lanyard."],
+      [36,-26,8.5,"Hook slot","hang it on the cart pole","A moulded slot for a string, hook or lanyard."],
       [-34.6,10,13,"Gasket groove","silicone cord, IPX4 target","A silicone cord in this groove seals the two halves against splashes."],
       [-6,19,13,"Battery ribs","stop the cell moving",""],
       [-5,-18,13,"Label recess","serial, 5V⎓0.5A, WPC and BIS numbers","Model, serial, input rating, radio approval number and the e-waste symbol."]
     ]},
    {name:"Battery and speaker",sub:"1,000 mAh LiPo, 23 mm speaker",draw:function(g){
-      slab(g,[-33,-58,33,58],2,1.2,"#4A4844");
+      slab(g,[-33,-58,33,58],2,1.2,"#4A4844",{r:21});
       slab(g,[-25,2,25,36],3.2,7,"#B7BEC2",{top:"#C9CFD2"});
       var f=flat(g,10.2);A.text(f,0,15,"1000 mAh",5,"#3B4644");A.text(f,0,22,"3.7 V LiPo",3.6,"#55615F","middle",600);
       slab(g,[25,6,31,14],3.2,1.4,"#1C7A47");
@@ -120,39 +124,39 @@ var MODELS={};
       [-30,-30,3.2,"Mid-frame","holds the heavy parts",""]
     ]},
    {name:"Main board",sub:"ESP32-C3, Bluetooth LE only",draw:function(g){
-      slab(g,[-33,-58,33,58],9,1.6,"#146B45",{top:"#18784E"});
+      slab(g,[-33,-58,33,58],9,1.6,"#146B45",{top:"#18784E",r:21});
       var f=flat(g,10.6);
-      for(var u=-28;u<=28;u+=8)el("path",{d:"M"+u+" -56V56",stroke:"#1C8457","stroke-width":.35},f);
+      for(var u=-28;u<=28;u+=8)el("path",{d:"M"+u+" -50V50",stroke:"#1C8457","stroke-width":.35},f);
       KU.forEach(function(u){KV.forEach(function(v){A.circ(f,u,v,3.6,GOLD);A.circ(f,u,v,1.8,"#146B45");A.circ(f,u,v,.8,GOLD);});});
       A.rect(f,-30,-52,60,42,"none",1,{stroke:"#1C8457","stroke-width":.8});
       [-6,-2,2,6].forEach(function(u){A.circ(f,u-20,-5,1,GOLD);});
-      A.rect(f,22,-58,10,4,"#1E6B48");
-      slab(g,[20,-56,33,-40],10.6,2.4,SILVER,{top:"#C9D0D3"});
-      var m=flat(g,13);A.rect(m,20,-56,13,4,"#1E6B48");el("path",{d:"M21 -54h2v-1.4h2v1.4h2v-1.4h2v1.4h2",stroke:GOLD,"stroke-width":.5,fill:"none"},m);A.text(m,26.5,-46,"C3",3.4,"#2C3634");
+      A.rect(f,16,-52,10,4,"#1E6B48");
+      slab(g,[14,-50,27,-34],10.6,2.4,SILVER,{top:"#C9D0D3"});
+      var m=flat(g,13);A.rect(m,14,-50,13,4,"#1E6B48");el("path",{d:"M15 -48h2v-1.4h2v1.4h2v-1.4h2v1.4h2",stroke:GOLD,"stroke-width":.5,fill:"none"},m);A.text(m,20.5,-40,"C3",3.4,"#2C3634");
       slab(g,[-4.5,53,4.5,58],10.6,3.2,"#AEB6BA");
       slab(g,[8,50,13,54],10.6,1,CHIP);slab(g,[-14,50,-10,53],10.6,.9,CHIP);slab(g,[22,-34,26,-30],10.6,.9,CHIP);
       slab(g,[-10,-10,10,-6],10.6,1.2,BEIGE);
-      slab(g,[-30,-58,-26,-55],10.6,1.4,WHITE);slab(g,[-14,-57,-10,-54],10.6,1.4,WHITE);slab(g,[10,-57,14,-54],10.6,1.4,WHITE);
+      slab(g,[-24,-56,-20,-53],10.6,1.4,WHITE);slab(g,[-14,-57,-10,-54],10.6,1.4,WHITE);slab(g,[10,-57,14,-54],10.6,1.4,WHITE);
       slab(g,[-31,-50,-27,-46],10.6,1.6,"#2B2B2B");slab(g,[-31,40,-25,46],10.6,4,"#F2F2F0");
       slab(g,[-32,6,-28,18],10.6,.8,"#0F5536");
     },calls:[
-      [26.5,-46,13,"ESP32-C3-MINI-1","Bluetooth LE 5 only, 4 MB flash","RISC-V chip, Bluetooth LE 5. Wi-Fi is never switched on in Mandi firmware. Pre-certified module. Secure boot, flash encryption and an eFuse HMAC key."],
-      [26.5,-55,13,"PCB antenna","top-right corner, clear of the screen","Corner placement keeps the antenna away from the e-paper and the battery for 10 m+ range."],
+      [20.5,-40,13,"ESP32-C3-MINI-1","Bluetooth LE 5 only, 4 MB flash","RISC-V chip, Bluetooth LE 5. Wi-Fi is never switched on in Mandi firmware. Pre-certified module. Secure boot, flash encryption and an eFuse HMAC key."],
+      [20.5,-49,13,"PCB antenna","top-right corner, clear of the screen","Corner placement keeps the antenna away from the e-paper and the battery for 10 m+ range."],
       [0,55.5,13.8,"USB-C socket","charging + factory flashing",""],
       [10.5,52,11.6,"Charger IC","TP4056-class, 500 mA","Charges from any 5 V phone charger while you keep selling."],
       [-12,51.5,11.5,"3.3 V regulator","ME6211, tiny standby current","Low standby current is what makes a week of battery possible."],
       [24,-32,11.5,"Audio amplifier","NS4168, I2S class-D","Voice clips are stored in flash."],
       [0,-8,11.8,"E-paper connector","24-pin FPC",""],
-      [7.75,19.6,10.6,"Key contacts ×16","gold rings under each key","A carbon pill on the rubber key shorts each gold pad. This is the cheapest reliable key there is: no switches to buy."],
-      [-30,12,11.4,"Key resistor ladder","16 keys on 2 analog pins","Every key gives a different voltage, so 16 keys need only two chip pins."],
-      [-28,-56.5,12,"Status LED","RGB, feeds the light bar",""],
+      [8.1,10.25,10.6,"Key contacts ×4","gold rings under each key","A carbon pill on the rubber key shorts each gold pad. This is the cheapest reliable key there is: no switches to buy."],
+      [-30,24,11.4,"Key resistor ladder","4 keys on 1 analog pin","Every key gives a different voltage, so all four keys share one chip pin."],
+      [-22,-54.5,12,"Status LED","RGB, feeds the light bar",""],
       [0,-55.5,12,"Night lamp LEDs ×2","light the screen after dark","E-paper has no backlight, so two white LEDs shine down across it."],
       [-29,-48,12.2,"Boot and reset","reached through a pinhole",""],
       [-28,43,14.6,"Battery socket","JST-PH",""],
       [-20,-5,10.6,"Test pads","pogo-pin factory test",""]
     ]},
    {name:"E-paper screen",sub:"2.7 in, 264 × 176, black on white, landscape",draw:function(g){
-      slab(g,[-31,-51.5,31,-10.5],12.4,1.2,"#D9DAD3",{top:"#E7E8E1"});
+      slab(g,[-30,-51,30,-10.5],12.4,1.2,"#D9DAD3",{top:"#E7E8E1"});
       var f=flat(g,13.6);A.rect(f,-28.65,-50.1,57.3,38.2,"#E8E7DF");A.qr(f,-18,-49.1,36,"#151515","#E8E7DF");
       A.rect(f,-6,-11.6,12,1,"#2B2B2B");
       slab(g,[-6,-10.5,6,-4],11.2,.4,"#D8A84A",{op:.95});
@@ -163,42 +167,40 @@ var MODELS={};
       [0,-7,11.6,"Ribbon cable","folds down to the board",""],
       [22,-16,13.6,"Holds an image unpowered","shows ‘Closed’ when off","The firmware draws a ‘Closed’ screen before sleeping so an old QR is never left up."]
     ]},
-   {name:"Rubber keypad",sub:"16 round keys, one silicone sheet",draw:function(g){
-      slab(g,[-32,-2,32,56],11.2,1,"#2E2D2B");
+   {name:"Rubber keypad",sub:"4 big round keys, one silicone sheet",draw:function(g){
+      slab(g,[-34,-1,34,21.5],11.2,1,"#2E2D2B",{r:9});
       KV.forEach(function(v,ri){KU.forEach(function(u,ci){
-        var c=(ri===3&&ci===3)?"#3E8E5A":(ri===0&&ci===3)?"#D9631B":"#CFCBC3";
-        slab(g,[u-R*.86,v-R*.86,u+R*.86,v+R*.86],12.2,3,c,{top:shade(c,1.06)});
-        var f=flat(g,15.2);A.circ(f,u,v,R*.8,shade(c,1.08));var L=leg[ri][ci];A.text(f,u,v,L,L.length>1?2.6:4.2,(c==="#CFCBC3")?"#262523":"#FFFFFF");
+        var c=ci===3?"#3E8E5A":ci===2?"#D9631B":"#CFCBC3";
+        slab(g,[u-R*.86,v-R*.86,u+R*.86,v+R*.86],12.2,3,c,{top:shade(c,1.06),r:R*.86});
+        var f=flat(g,15.2);A.circ(f,u,v,R*.8,shade(c,1.08));var L=leg[ri][ci];A.text(f,u,v,L,6,(c==="#CFCBC3")?"#262523":"#FFFFFF");
         if(L==="5")A.circ(f,u,v+2.7,.55,"#262523");
       });});
       slab(g,[-12,-58,12,-55],11.2,2.4,"#FFF6D6",{op:.75});
-      slab(g,[-30,-58,-26,-55],11.2,4,"#DDEFF6",{op:.7});
+      slab(g,[-24,-56,-20,-53],11.2,4,"#DDEFF6",{op:.7});
     },calls:[
-      [23.25,48.8,15.2,"✓ Show QR","green, bottom right","Where the right thumb rests. With no amount typed, ✓ offers the last amount again."],
-      [23.25,5,15.2,"✕ Cancel","orange, top right","Calculator convention: clear is top right."],
-      [-7.75,19.6,15.2,"Tactile dot on 5","find keys without looking",""],
-      [23.25,34.2,15.2,"123 key","number mode for basic phones",""],
-      [-23.25,48.8,15.2,"VOL key","tap: repeat voice; hold: volume",""],
-      [-32,26,12.2,"Silicone sheet","one piece, 60 Shore A, sealed","One rubber sheet is the cheapest keypad to make at volume and seals out rain. Laser-etched legends don’t wear off."],
-      [-28,-56.5,15.2,"Light pipe","carries the status colour",""],
+      [24.3,10.25,15.2,"✓ Show QR","green, far right","Where the right thumb rests. With no amount, ✓ offers the last amount again. Hold it to show your number for basic-phone customers."],
+      [8.1,10.25,15.2,"✕ Cancel","orange","Cancels anything. With nothing to cancel, it repeats the last voice line."],
+      [-16.2,10.25,15.2,"− and +","₹5 a tap","Step the amount up or down, or type it on your phone and it appears on the box."],
+      [-33,14,12.2,"Silicone sheet","one piece, 60 Shore A, sealed","One rubber sheet is the cheapest keypad to make at volume and seals out rain. Laser-etched legends don’t wear off."],
+      [-22,-54.5,15.2,"Light pipe","carries the status colour",""],
       [0,-56.5,13.6,"Lamp diffuser","spreads the night lamp",""]
     ]},
    {name:"Window lens",sub:"0.8 mm PC, hard-coated",draw:function(g){
-      slab(g,[-31.5,-52,31.5,-10],14.6,.8,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
+      slab(g,[-30.5,-51.5,30.5,-10],14.6,.8,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
       var f=flat(g,15.4);el("path",{d:"M-24 -12 L-4 -50 L4 -50 L-16 -12 Z",fill:"rgba(255,255,255,.35)"},f);
     },calls:[
       [0,-31,15.4,"Window lens","polycarbonate, anti-scratch",""],
       [-30,-11,15.4,"Waterproof tape","seals lens to shell",""]
     ]},
-   {name:"Front shell",sub:"graphite, light bar, 16 key holes",draw:function(g){
-      var holes=[[-29.4,-50.8,29.4,-11.2]];KV.forEach(function(v){KU.forEach(function(u){holes.push([u-6.6,v-6.6,u+6.6,v+6.6]);});});
-      frontShell(g,fp,15.6,3.4,holes,function(f){A.rect(f,-12,-57.2,24,1.4,"#E5A000",.7);A.text(f,0,-5.4,"sealbox",2.8,"#77736C");A.rect(f,23,-57,6,1.2,"#1A1918",.6);});
+   {name:"Front shell",sub:"graphite, light bar, 4 key holes",draw:function(g){
+      var holes=[[-29.4,-50.8,29.4,-11.2]];KV.forEach(function(v){KU.forEach(function(u){holes.push([u-7.9,v-7.9,u+7.9,v+7.9,7.9]);});});
+      frontShell(g,fp,15.6,3.4,holes,function(f){A.rect(f,-12,-57.2,24,1.4,"#E5A000",.7);A.text(f,0,36,"sealbox",3.2,"#77736C");A.rect(f,14,-56.4,6,1.2,"#1A1918",.6);});
     },calls:[
       [-33,-3,19,"Front shell","graphite PC + ABS",""],
       [0,-57,19,"Light bar","marigold at rest; blue, green, amber, red for payments","The one place Mandi’s marigold colour appears."],
       [0,-31,19,"Screen window","59 × 40 mm",""],
-      [0,-5.4,19,"Wordmark","debossed, not printed",""],
-      [26,-56.4,19,"Reset pinhole","for a paper clip",""]
+      [0,36,19,"Wordmark","debossed, not printed",""],
+      [17,-55.8,19,"Reset pinhole","for a paper clip",""]
     ]}
   ]};
 })();
@@ -436,7 +438,7 @@ MODELS.mandi.back=function(f){
   A.text(f,0,-8,"sealbox",4.2,"#4A4844");
   for(var i=0;i<5;i++)A.rect(f,-(7+i*4.4)-1.6,-40,1.6,14,"#0E0E0D",.8);
   label(f,-27,6,54,30,[["SealBox Mandi",3,800],["Model SB-M1 · Serial on box"],["Input 5 V ⎓ 0.5 A (USB-C)"],["1,000 mAh Li-ion · IPX4 target"],["BIS R-XXXXXXXX · WPC ETA"]]);
-  screw(f,-30,-55);screw(f,30,-55);screw(f,-30,55,true);screw(f,30,55);
+  screw(f,-24,-47);screw(f,24,-47);screw(f,-24,47,true);screw(f,24,47);
 };
 MODELS.dukaan.back=function(f){
   A.text(f,0,-46,"sealbox",4.4,"#4A4844");
@@ -511,7 +513,7 @@ SB.Teardown=function(opt){
   var closedG=null,model=null,layerG=[],callG=null,ovG=null,n=0,m=0,W=800,H=600,t=0,seg=-1,focus=-1,P=0;
   function NS(t,a,p){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
   function build(name){
-    model=MODELS[name];n=model.layers.length;m=n+3;
+    model=MODELS[name];n=model.layers.length;m=n+3;CUR_R=model.round||0;
     while(body.children.length){var c=body.children[0];body.remove(c);c.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(function(mm){if(mm.map)mm.map.dispose();mm.dispose();});});}
     layerG=[];
     model.layers.forEach(function(L,i){LAYER=i;var g=new T.Group();L.draw(g);if(i===0&&model.back){var bf=rec(g,0,true);bf.layer=0;model.back(bf);}flush();body.add(g);layerG.push(g);});

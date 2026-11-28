@@ -24,7 +24,7 @@
   <section class="band" id="plan" style="padding-top:0"><div class="wrap">
     <div class="head"><h2>Build plan, in order</h2><p class="lede">Start with Mandi. It’s the cheapest, proves the whole payment loop, and Dukaan and Pro reuse its firmware and app.</p></div>
     <ol class="journey" style="list-style:none">
-      <li><span class="when">Weeks 1–2</span><span><span class="lane l-box">Breadboard</span></span><div><h3 style="font-size:1.05rem">Mandi on dev boards</h3><p>ESP32-C3 DevKitM-1, a 2.7" SSD1680 e-paper breakout, a 4×4 keypad on a resistor ladder, a MAX98357A breakout and speaker, a LiPo with a TP4056 board. Show a QR for a typed amount and play a voice clip.</p></div></li>
+      <li><span class="when">Weeks 1–2</span><span><span class="lane l-box">Breadboard</span></span><div><h3 style="font-size:1.05rem">Mandi on dev boards</h3><p>ESP32-C3 DevKitM-1, a 2.7" SSD1680 e-paper breakout, four buttons on a resistor ladder, a MAX98357A breakout and speaker, a LiPo with a TP4056 board. Show a QR for an amount set with + and − and play a voice clip.</p></div></li>
       <li><span class="when">Weeks 3–4</span><span><span class="lane l-you">App</span></span><div><h3 style="font-size:1.05rem">Android app, Solo tier</h3><p>Kotlin app: BLE pairing with numeric comparison, notification listener for your own UPI app, amount matching with the paise tag, signed PAID. Test with ₹1 payments to your own UPI ID.</p></div></li>
       <li><span class="when">Weeks 5–6</span><span><span class="lane l-npci">PCB v1</span></span><div><h3 style="font-size:1.05rem">First board and printed case</h3><p>2-layer board from a prototype fab with assembly, 3D-printed shell, cast silicone keypad from a 3D-printed mould. Ten units.</p></div></li>
       <li><span class="when">Weeks 7–8</span><span><span class="lane l-cust">Field pilot</span></span><div><h3 style="font-size:1.05rem">Ten vendors, two weeks</h3><p>Measure battery days, scan distance in sun, missed confirmations, and what vendors press by mistake. Fix the screens.</p></div></li>
@@ -38,7 +38,7 @@
     <div class="stack m-mandi"><h3><span class="swatch"></span>Mandi</h3><div class="blocks">
       <div class="blk core"><b>ESP32-C3-MINI-1</b><span>BLE 5, 4 MB flash, eFuse keys</span></div>
       <div class="blk"><b>E-paper 2.7"</b><span>SPI, SSD1680, 24-pin FPC</span></div>
-      <div class="blk"><b>16 keys</b><span>2 resistor ladders → 2 ADC pins</span></div>
+      <div class="blk"><b>4 keys</b><span>1 resistor ladder → 1 ADC pin</span></div>
       <div class="blk"><b>NS4168 + 1 W speaker</b><span>I2S, voice clips in flash</span></div>
       <div class="blk"><b>3 × WS2812</b><span>status + 2 night lamps</span></div>
       <div class="blk"><b>LiPo 1,000 mAh</b><span>TP4056 charge, ME6211 3.3 V</span></div>
@@ -72,7 +72,7 @@
         <tr><td>ESP32-C3-MINI-1-N4</td><td class="r">140</td></tr>
         <tr><td>2.7" e-paper 264×176 (SSD1680)</td><td class="r">230</td></tr>
         <tr><td>LiPo 803450 1,000 mAh + PCM</td><td class="r">85</td></tr>
-        <tr><td>Silicone keypad, 16 keys, carbon pills</td><td class="r">28</td></tr>
+        <tr><td>Silicone keypad, 4 keys, carbon pills</td><td class="r">28</td></tr>
         <tr><td>28 mm 1 W speaker + NS4168</td><td class="r">25</td></tr>
         <tr><td>TP4056, ME6211, USB-C 16p, ESD</td><td class="r">19</td></tr>
         <tr><td>3 × WS2812, light pipe, diffuser</td><td class="r">10</td></tr>

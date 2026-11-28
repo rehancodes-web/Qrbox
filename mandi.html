@@ -18,8 +18,8 @@
     <div class="stack">
       <span class="kicker"><span class="swatch"></span>SealBox Mandi · ₹899</span>
       <h1>The ₹899 box for a vegetable cart</h1>
-      <p class="lede">A white e-paper screen you can read in the noon sun, sixteen round rubber keys (the cheapest key there is to make), a loud voice and a battery that lasts the week. It works with a cheap Android phone, and it still works if you only have a basic phone.</p>
-      <div class="controls" id="ctl"><p class="small muted">Type an amount on the box (or your keyboard), press ✓, then try what happens next.</p></div>
+      <p class="lede">A white e-paper screen you can read in the noon sun, four big rubber keys (the cheapest key there is to make), a loud voice and a battery that lasts the week. It works with a cheap Android phone, and it still works if you only have a basic phone.</p>
+      <div class="controls" id="ctl"><p class="small muted">Tap + or − on the box (or type on your keyboard, as if from your phone), press ✓, then try what happens next. Hold ✓ for number mode.</p></div>
       <pre class="log" id="log" aria-live="polite"></pre>
     </div>
   </div></section>
@@ -29,20 +29,19 @@
     <div class="grid-3">
       <div class="panel"><h3>Reads like paper</h3><p class="muted">E-paper reflects light instead of glowing, so it gets clearer in bright sun. A phone screen does the opposite. At night, the built-in lamp lights the screen and keys.</p></div>
       <div class="panel"><h3>A week per charge</h3><p class="muted">E-paper only uses power when the picture changes. Charge it on Sunday with any phone charger and sell all week <span class="ev ev-a">target 5–7 days</span>.</p></div>
-      <div class="panel"><h3>Nothing to learn</h3><p class="muted">Type the amount, press the green key. There are no menus on the box. Settings live in the phone app, set once by you or the person who sold you the box.</p></div>
+      <div class="panel"><h3>Nothing to learn</h3><p class="muted">Tap + until the amount is right, or send it from your phone, then press the green key. There are no menus on the box. Settings live in the phone app, set once by you or the person who sold you the box.</p></div>
     </div>
   </div></section>
 
   <section class="band"><div class="wrap">
     <div class="head"><h2>What’s on the box, and why</h2></div>
     <ul class="rule-list">
-      <li><span>2.7" e-paper screen</span><span>264 × 176 pixels, landscape, black on white. While a QR is up it fills the whole screen; the amount, shop name and bill count show while typing and after payment. Keeps a “Closed” picture when switched off, so an old QR is never left on screen.</span></li>
+      <li><span>2.7" e-paper screen</span><span>264 × 176 pixels, landscape, black on white. While a QR is up it fills the whole screen; the amount, shop name and bill count show while you set the amount and after payment. Keeps a “Closed” picture when switched off, so an old QR is never left on screen.</span></li>
       <li><span>Status light</span><span>Blue while waiting, green when paid, amber while the bank is checking, red if it failed. Visible from across the stall.</span></li>
-      <li><span>Green ✓ key, bottom right</span><span>Where the thumb rests. Press it with no amount and the box offers to repeat the last amount, handy when everyone is buying the same ₹40 kilo.</span></li>
-      <li><span>Red ✕ key</span><span>Cancels anything, from any screen.</span></li>
-      <li><span>123 key</span><span>Shows your mobile number and the amount in big digits for customers who pay with UPI 123PAY on a basic phone.</span></li>
-      <li><span>Volume key</span><span>Tap to repeat the last “₹40 mil gaye”. Hold to change the volume.</span></li>
-      <li><span>00 key</span><span>Amounts at a stall are whole rupees, so there’s no decimal point to mistype. ₹1,500 is 1, 5, 00.</span></li>
+      <li><span>Green ✓ key, far right</span><span>Where the thumb rests. Press it with no amount and the box offers to repeat the last amount, handy when everyone is buying the same ₹40 kilo.</span></li>
+      <li><span>Orange ✕ key</span><span>Cancels anything, from any screen. With nothing to cancel, it repeats the last “₹40 mil gaye”.</span></li>
+      <li><span>Hold ✓ for number mode</span><span>Shows your mobile number and the amount in big digits for customers who pay with UPI 123PAY on a basic phone.</span></li>
+      <li><span>− and + keys</span><span>Each tap moves the amount ₹5. Or type the amount on your phone and it appears on the box. Volume is set from the phone app.</span></li>
       <li><span>1 W speaker</span><span>Says the amount received in Hindi and one regional language you choose.</span></li>
       <li><span>Night lamp</span><span>Two white LEDs above the screen for evening markets.</span></li>
       <li><span>USB-C, facing down</span><span>Any phone charger. Facing down so rain doesn’t run in.</span></li>
@@ -57,7 +56,7 @@
       <ul>
         <li><strong>Green only for real money.</strong> The box needs a signed message from your phone for that exact sale. Screenshots and fake sounds do nothing.</li>
         <li><strong>Large amounts ask twice.</strong> Anything above ₹2,000 needs a second ✓, so a slipped finger can’t ask for ₹4,000.</li>
-        <li><strong>QR expires.</strong> After 10 minutes the box goes back to the keypad.</li>
+        <li><strong>QR expires.</strong> After 10 minutes the box goes back to the amount screen.</li>
         <li><strong>Phone away?</strong> The QR still works and money still reaches your bank. The light turns amber and the box confirms when the phone comes back.</li>
         <li><strong>Battery low.</strong> Says “charge karein” at 20% and 10%, and finishes any payment in progress before sleeping.</li>
         <li><strong>Can’t be re-pointed.</strong> Your UPI ID is locked in the box. Changing it needs your phone plus a button press on the box.</li>
@@ -81,7 +80,7 @@
         <tr><td>Size and weight</td><td>72 × 122 × 20 mm, about 130 g <span class="ev ev-a">target</span></td></tr>
         <tr><td>Screen</td><td>2.7" e-paper, 264 × 176, landscape, partial refresh about 0.3 s, full refresh about 1.5 s</td></tr>
         <tr><td>Processor</td><td>ESP32-C3 (RISC-V), Bluetooth LE 5 only, 4 MB flash, secure boot, flash encryption</td></tr>
-        <tr><td>Keys</td><td>16 silicone keys with carbon contacts, tactile dot on 5</td></tr>
+        <tr><td>Keys</td><td>4 large silicone keys (−, +, ✕, ✓) with carbon contacts</td></tr>
         <tr><td>Sound</td><td>28 mm 1 W speaker, I2S amplifier, 2 voice languages stored</td></tr>
         <tr><td>Battery</td><td>1,000 mAh LiPo with protection board, USB-C charging at 500 mA</td></tr>
         <tr><td>Connection</td><td>Bluetooth only: one phone, or Row Mode. No SIM, no Wi-Fi.</td></tr>
@@ -97,7 +96,7 @@
 <footer id="site-foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="assets/site.js?v=202611282130"></script>
-<script src="assets/device.js?v=202611290400"></script>
+<script src="assets/device.js?v=202611290510"></script>
 <script>SB.Device(document.getElementById("dev"),"mandi",{amount:"40",controls:document.getElementById("ctl"),log:document.getElementById("log"),voice:document.getElementById("voice")});</script>
 </body>
 </html>

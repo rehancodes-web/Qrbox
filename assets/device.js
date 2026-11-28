@@ -22,8 +22,8 @@ function bat(p){return '<svg viewBox="0 0 28 14"><rect x="1" y="1" width="23" he
 
 /* geometry in millimetres */
 var G={
-  mandi:{W:72,H:122,R:14,acc:"#E5A000",scr:[7.35,12.6,57.3,38.2],lbar:[24,4.4,24,1.3],lamp:[25,8.6,22,1.1],brand:55.6,
-    keys:(function(){var a=[],L=[["1","2","3","x"],["4","5","6","del"],["7","8","9","fp"],["voice","0","00","ok"]];for(var r=0;r<4;r++)for(var c=0;c<4;c++)a.push({k:L[r][c],x:6.45+c*15.5,y:59.7+r*14.6,w:12.6,h:12.6,shape:"round"});return a;})()},
+  mandi:{W:72,H:122,R:24,acc:"#E5A000",scr:[7.35,12.6,57.3,38.2],lbar:[24,4.4,24,1.3],lamp:[25,8.6,22,1.1],brand:97,
+    keys:["minus","plus","x","ok"].map(function(k,c){return {k:k,x:4.45+c*16.2,y:64,w:14.5,h:14.5,shape:"round"};})},
   dukaan:{W:78,H:134,R:15,acc:"#0B6E83",scr:[10.8,11.4,56.4,84.5],lbar:[27,4.2,24,1.3],brand:121,
     keys:[{k:"x",x:10,y:101,w:22,h:13,shape:"pill"},{k:"ok",x:36,y:101,w:32,h:13,shape:"pill"}]},
   pro:{W:116,H:160,R:17,acc:"#3B3F9C",scr:[22,15,72,72],glass:[8,8,100,104],lbar:[42,3.4,32,1.2],brand:150,
@@ -55,13 +55,13 @@ function art(model){
   var b=el("text",{x:g.W/2,y:g.brand,"text-anchor":"middle","font-size":2.8,"font-weight":700,"letter-spacing":".3",fill:"#77736C","font-family":"Instrument Sans, Arial, sans-serif"},svg);b.textContent="sealbox";
   if(model==="dukaan"){for(var i=0;i<5;i++)el("rect",{x:g.W/2-8+i*3.6,y:126.5,width:1.4,height:3.2,rx:.7,fill:"#1A1918"},svg);
     el("rect",{x:g.W-.4,y:30,width:1.2,height:8,rx:.6,fill:"#2C2B29"},svg);el("rect",{x:g.W-.4,y:40,width:1.2,height:8,rx:.6,fill:"#2C2B29"},svg);}
-  if(model==="mandi"){el("rect",{x:g.W-13,y:5,width:6,height:1.2,rx:.6,fill:"#1A1918"},svg);}
+  if(model==="mandi"){el("rect",{x:g.W-20,y:5.6,width:6,height:1.2,rx:.6,fill:"#1A1918"},svg);}
   return svg;
 }
 function pct(v,t){return (v/t*100).toFixed(3)+"%";}
 function place(e,r,g){e.style.left=pct(r[0],g.W);e.style.top=pct(r[1],g.H);e.style.width=pct(r[2],g.W);e.style.height=pct(r[3],g.H);}
-var LEG={x:"✕",ok:"✓",del:I.del,fp:"123",voice:I.spk,home:I.home};
-var ARIA={x:"Cancel",ok:"Confirm",del:"Delete",fp:"Number mode for basic phones",voice:"Repeat voice",home:"Home"};
+var LEG={minus:"−",plus:"+",x:"✕",ok:"✓",del:I.del,fp:"123",voice:I.spk,home:I.home};
+var ARIA={minus:"Take away ₹5",plus:"Add ₹5",x:"Cancel",ok:"Confirm, hold for number mode",del:"Delete",fp:"Number mode for basic phones",voice:"Repeat voice",home:"Home"};
 
 SB.Device=function(root,model,opts){
   opts=opts||{};
@@ -75,11 +75,13 @@ SB.Device=function(root,model,opts){
   if(g.lamp){var lamp=document.createElement("span");lamp.className="lamp";place(lamp,g.lamp,g);dev.appendChild(lamp);}
   var scr=document.createElement("div");scr.className="scr"+(M.ep?" ep":"");scr.setAttribute("aria-live","polite");place(scr,g.scr,g);dev.appendChild(scr);
   g.keys.forEach(function(k){
-    var b=document.createElement("button");b.type="button";b.className="hk "+k.shape+(k.k==="ok"?" go":k.k==="x"?" stop":"")+((k.k.length>1&&!/^\d+$/.test(k.k)&&k.k!=="ok")||k.k==="00"?" sm":"");
+    var b=document.createElement("button");b.type="button";b.className="hk "+k.shape+(k.k==="ok"?" go":k.k==="x"?" stop":"")+((k.k.length>1&&!/^\d+$/.test(k.k)&&k.k!=="ok"&&k.k!=="plus"&&k.k!=="minus")||k.k==="00"?" sm":"");
     b.dataset.k=k.k;b.setAttribute("aria-label",ARIA[k.k]||k.k);if(isStatic)b.tabIndex=-1;
     var lab=LEG[k.k]||k.k; if(model!=="mandi"&&k.k==="ok")lab="✓<small>Confirm</small>"; if(model!=="mandi"&&k.k==="x")lab="✕<small>Cancel</small>"; if(k.k==="home")lab=I.home+"<small>Home</small>";
     b.innerHTML=lab;place(b,[k.x,k.y,k.w,k.h],g);dev.appendChild(b);
-    b.addEventListener("click",function(){press(k.k);});
+    var held=false,ht=0;
+    if(model==="mandi"&&k.k==="ok"){b.addEventListener("pointerdown",function(){held=false;ht=setTimeout(function(){held=true;press("fp");},700);});["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(ht);});});}
+    b.addEventListener("click",function(){if(held){held=false;return;}press(k.k);});
   });
   root.appendChild(dev);
 
@@ -104,7 +106,7 @@ SB.Device=function(root,model,opts){
   function keypad(){return '<div class="ui-keypad">'+["1","2","3","4","5","6","7","8","9",".","0","del"].map(function(k){return '<button type="button" data-k="'+k+'" aria-label="'+(k==="del"?"Delete":k)+'"'+(isStatic?' tabindex="-1"':'')+'>'+(k==="del"?"⌫":k)+'</button>';}).join("")+'</div>';}
   function entry(){
     st.mode="entry";setLed("");
-    var hint=st.amt?(st.big?"Large amount. Press ✓ again":"Press ✓ to show QR"):(st.last&&model==="mandi"?"✓ repeats ₹"+fmt(st.last):"Type the amount");
+    var hint=st.amt?(st.big?"Large amount. Press ✓ again":"Press ✓ to show QR"):(st.last&&model==="mandi"?"✓ repeats ₹"+fmt(st.last):(model==="mandi"?"Tap + or −":"Type the amount"));
     if(model==="mandi"){
       scr.innerHTML='<div class="ui">'+status()+'<div class="ui-name">'+M.short+'</div><div class="ui-amt" style="margin-top:auto"><span class="rs">₹</span>'+shown()+'</div><div class="ui-rule"></div><div class="ui-hint">'+hint+'</div><div class="ui-foot"><span>Bill '+st.bill+'</span><span>Day ₹2,340</span></div></div>';
     }else if(model==="dukaan"){
@@ -158,13 +160,15 @@ SB.Device=function(root,model,opts){
   function cancel(){clearT();st.amt="";st.big=false;st.khata=false;entry();say("","");log("Cancelled");sync();}
   function press(k){
     if(isStatic)return;
+    if(k==="x"&&model==="mandi"&&st.mode==="entry"&&!st.amt){if(st.lastVoice&&st.lastVoice[0]){say(st.lastVoice[0],st.lastVoice[1]);log("Repeat voice");}return;}
     if(k==="x"||k==="home")return cancel();
     if(k==="ok"){if(st.mode==="entry")return showQR();if(st.mode==="fp")return showQR(true);return;}
     if(k==="fp"){if(st.mode==="entry"||st.mode==="qr")return fp();return;}
     if(k==="voice"){if(st.lastVoice&&st.lastVoice[0]){say(st.lastVoice[0],st.lastVoice[1]);log("Repeat voice");}return;}
     if(st.mode!=="entry")return;
     var a=st.amt;
-    if(k==="del")a=a.slice(0,-1);
+    if(k==="plus"||k==="minus"){var nv=Math.max(0,Math.min(99995,(Number(a)||0)+(k==="plus"?5:-5)));a=nv?String(nv):"";}
+    else if(k==="del")a=a.slice(0,-1);
     else if(k==="."){if(model==="mandi")return;if(a.indexOf(".")<0)a=(a||"0")+".";}
     else if(k==="00"){if(!a||a.indexOf(".")>=0)return;a+="00";}
     else{if(a.indexOf(".")>=0){if(a.split(".")[1].length>=2)return;}else if(a==="0")a="";a+=k;}
@@ -213,7 +217,7 @@ SB.Device=function(root,model,opts){
     root.tabIndex=0;
     root.addEventListener("keydown",function(e){
       if(st.mode!=="entry"&&e.key!=="Escape")return;
-      if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==="."&&model!=="mandi")press(".");else if(e.key==="Backspace")press("del");else if(e.key==="Enter"){e.preventDefault();press("ok");}else if(e.key==="Escape")press("x");});
+      if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==="."&&model!=="mandi")press(".");else if(e.key==="Backspace")press("del");else if(e.key==="+"||e.key==="=")press("plus");else if(e.key==="-")press("minus");else if(e.key==="Enter"){e.preventDefault();press("ok");}else if(e.key==="Escape")press("x");});
   }
   if(isStatic){if(st.amt)showQR(true);else entry();}
   else{entry();log("Box ready. Type an amount, then press ✓.");sync();}
