@@ -125,11 +125,11 @@ function frontShell(g,fp,z0,h,holes,extra){
     ]},
    {name:"E-paper screen",sub:"1.54 in, 200 × 200, black on white",draw:function(g){
       slab(g,[-18.6,-48,18.6,-14],12.4,1.2,"#D9DAD3",{top:"#E7E8E1"});
-      var f=flat(g,13.6);A.rect(f,-14,-45,28,28,"#E8E7DF");A.qr(f,-9.5,-43.5,19,"#151515","#E8E7DF");A.text(f,0,-20.5,"₹40",3.6,"#111");
+      var f=flat(g,13.6);A.rect(f,-14,-45,28,28,"#E8E7DF");A.qr(f,-12,-43,24,"#151515","#E8E7DF");
       A.rect(f,-6,-16,12,1.4,"#2B2B2B");
       slab(g,[-6,-14,6,-6],11.2,.4,"#D8A84A",{op:.95});
     },calls:[
-      [0,-34,13.6,"Active area","27.6 mm square, 200 × 200 px","QR at about 5 px per module. Scans from 10–25 cm (to test)."],
+      [0,-34,13.6,"Active area","27.6 mm square, 200 × 200 px","While a QR is up it fills the whole panel, about 5 px per module. Scans from 10–25 cm (to test)."],
       [-16,-46,13.6,"E-paper panel","readable in direct sun","Reflects light like paper, so the noon sun makes it clearer, not darker."],
       [0,-15.3,13.6,"Driver on glass","SSD1681",""],
       [0,-10,11.6,"Ribbon cable","folds down to the board",""],
@@ -236,14 +236,11 @@ function frontShell(g,fp,z0,h,holes,extra){
     ]},
    {name:"Touch screen",sub:"3.5 in IPS, 320 × 480, portrait",draw:function(g){
       slab(g,[-27,-58,27,21],16,2.8,"#1E2426",{top:"#F4F6F5"});
-      var f=flat(g,18.8);A.rect(f,-24.5,-55,49,73.5,"#FFFFFF");A.text(f,-21,-51.5,"Sharma General Store",2.4,"#55625F","start",600);
-      A.qr(f,-17,-47,34,"#111","#fff");A.text(f,0,-6,"₹240.00",6,"#14201E");A.text(f,0,0,"Bill #1042",2.6,"#55625F","middle",600);
-      A.rect(f,-21,8,42,6,"#E4F2F8",1.5);A.text(f,0,11,"Waiting for payment",2.8,"#0B5A72");
+      var f=flat(g,18.8);A.rect(f,-24.5,-55,49,73.5,"#FFFFFF");A.qr(f,-21.5,-39.5,43,"#111","#fff");
       slab(g,[-8,21,8,27],14.6,.4,"#D8A84A");
     },calls:[
-      [0,-30,18.8,"IPS panel","3.5 in, 320 × 480, 450 nits","Portrait suits a big QR above the amount. Wide viewing angle for customers scanning from the side."],
-      [0,-6,18.8,"White interface","black digits, colour only for state",""],
-      [0,11,18.8,"Status line","colour + words + icon",""],
+      [0,-30,18.8,"IPS panel","3.5 in, 320 × 480, 450 nits","Wide viewing angle for customers scanning from the side. While a QR is up it takes the full width of the panel."],
+      [0,-17,18.8,"Full-screen QR","nothing else on screen while it’s up","The QR uses the full 49 mm width. Amount, bill and status show before and after, and in the voice and light bar."],
       [-27,0,17.4,"LED backlight","auto-dims between sales",""],
       [0,24,15,"Display FPC","",""]
     ]},
@@ -342,15 +339,11 @@ function frontShell(g,fp,z0,h,holes,extra){
    {name:"Touch screen",sub:"4 in IPS, 480 × 480, ST7701S",draw:function(g){
       slab(g,[-40,-70,40,10],22.6,3.2,"#1E2426",{top:"#F4F6F5"});
       var f=flat(g,25.8);A.rect(f,-36,-65,72,72,"#FFFFFF");
-      A.qr(f,-32,-56,38,"#111","#fff");A.text(f,22,-48,"₹1,280",6,"#14201E");A.text(f,22,-40,"Bill 20417",3,"#55625F","middle",600);
-      [["Sale",1],["Tip",0],["Refund",0],["Shift",0]].forEach(function(t,i){A.rect(f,-33+i*16.8,-14,15.6,5.6,t[1]?"#14201E":"#EEF1F0",1.5);A.text(f,-25.2+i*16.8,-11.2,t[0],2.6,t[1]?"#fff":"#4B5755");});
-      A.rect(f,-33,-5,66,7,"#E4F2F8",1.5);A.text(f,0,-1.5,"Waiting for payment",3.2,"#0B5A72");
+      A.qr(f,-32,-61,64,"#111","#fff");
       slab(g,[-8,10,8,16],20.6,.4,"#D8A84A");
     },calls:[
       [22,-48,25.8,"4 in square IPS","480 × 480, 500 nits",""],
-      [-13,-37,25.8,"QR area","about 42 mm, scans from 50 cm",""],
-      [-25,-11,25.8,"Touch tabs","Sale, Tip, Refund, Shift",""],
-      [0,-1.5,25.8,"Status line","colour + words + icon",""],
+      [-13,-37,25.8,"Full-screen QR","about 64 mm, scans from 60 cm (to test)","While a QR is up it fills the screen edge to edge. Tabs and status come back after payment."],
       [0,13,21,"Display FPC","",""]
     ]},
    {name:"Touch film and NFC coil",sub:"GT911 touch, 13.56 MHz coil",draw:function(g){
@@ -365,7 +358,7 @@ function frontShell(g,fp,z0,h,holes,extra){
     ]},
    {name:"Cover glass",sub:"1.8 mm, anti-glare, printed mask",draw:function(g){
       slab(g,[-50,-72,50,32],26.4,1.8,"#1B2224",{op:.9,top:"#151B1C"});
-      var f=flat(g,28.2);A.rect(f,-37,-66,74,74,"#F4F6F5");A.qr(f,-32,-56,38,"#111","#fff");
+      var f=flat(g,28.2);A.rect(f,-37,-66,74,74,"#FFFFFF");A.qr(f,-32,-61,64,"#111","#fff");
       el("path",{d:"M-44 26 L0 -68 L12 -68 L-32 26 Z",fill:"rgba(255,255,255,.08)"},f);
       A.text(f,0,22,"TAP",4,"#8A9597");
     },calls:[

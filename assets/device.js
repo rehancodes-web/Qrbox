@@ -118,8 +118,8 @@ SB.Device=function(root,model,opts){
   }
   function qrSvg(v){
     var uri="upi://pay?pa="+M.vpa+"&pn="+encodeURIComponent(M.payee)+"&am="+v.toFixed(2)+"&cu=INR&tr="+st.ref+"&tn="+encodeURIComponent("Bill "+st.bill);
-    var m=SB.qrMatrix(uri)||SB.fakeMatrix(33),n=m.length;
-    return '<svg viewBox="0 0 '+(n+2)+' '+(n+2)+'" role="img" aria-label="Demo UPI QR for ₹'+fmt(v)+'"><rect width="'+(n+2)+'" height="'+(n+2)+'" fill="'+(M.ep?"#E8E7DF":"#fff")+'"/><path fill="#111" d="'+SB.qrPath(m,1,1,n)+'"/></svg>';
+    var m=SB.qrMatrix(uri)||SB.fakeMatrix(33),n=m.length,qz=3,t=n+2*qz;
+    return '<svg viewBox="0 0 '+t+' '+t+'" role="img" aria-label="Demo UPI QR for ₹'+fmt(v)+'"><rect width="'+t+'" height="'+t+'" fill="'+(M.ep?"#E8E7DF":"#fff")+'"/><path fill="#111" d="'+SB.qrPath(m,qz,qz,n)+'"/></svg>';
   }
   function showQR(again){
     var v=val();
@@ -127,15 +127,7 @@ SB.Device=function(root,model,opts){
     var limit=model==="mandi"?2000:20000;
     if(!again&&v>=limit&&!st.big){st.big=true;entry();log("Large amount ₹"+fmt(v)+": asking for a second ✓");return;}
     st.big=false;clearT();st.ref=ref();st.mode="qr";var tv=total();
-    var mark='<span class="demo-mark">DEMO</span>';
-    if(model==="mandi"){
-      scr.innerHTML='<div class="ui">'+status()+'<div class="ui-qr"><div class="q" style="width:60cqw;height:60cqw">'+qrSvg(tv)+mark+'</div><div class="a">₹'+fmt(tv)+'</div></div></div>';
-    }else if(model==="dukaan"){
-      scr.innerHTML='<div class="ui">'+status()+'<div class="ui-name">'+M.payee+'</div><div class="ui-qr"><div class="q" style="width:76cqw;height:76cqw">'+qrSvg(tv)+mark+'</div><div class="a">₹'+fmt(tv)+'</div><div class="m">Bill #'+st.bill+(st.khata?" · Khata: Meena":"")+'</div></div><div class="ui-banner b-wait">'+I.wait+'<span>'+(st.link?"Waiting for payment":"Wi-Fi down, confirming by phone")+'</span></div></div>';
-    }else{
-      scr.innerHTML='<div class="ui">'+status()+'<div class="ui-side"><div class="q" style="width:54cqw;height:54cqw;position:relative">'+qrSvg(tv)+mark+'</div><div class="meta"><div><div class="l">Pay</div><div class="a">₹'+fmt(tv)+'</div></div><div><div class="l">To</div><div class="v">'+M.short+'</div></div><div><div class="l">Bill</div><div class="v">'+st.bill+'</div></div>'+(st.tip?'<div><div class="l">Tip</div><div class="v">10% incl.</div></div>':'')+'</div></div>'+
-        '<div class="ui-tabs"><span class="on">Sale</span><span>Tip</span><span>Refund</span><span>Shift</span></div><div class="ui-banner b-wait">'+I.wait+'<span>'+(st.link?"Waiting for payment":"Main Wi-Fi down, on backup")+'</span></div></div>';
-    }
+    scr.innerHTML='<div class="ui-fullqr">'+qrSvg(tv)+'<span class="demo-mark">DEMO</span></div>';
     flash();setLed(st.link?"wait":"warn");
     say("₹"+fmt(tv)+" ka QR tayyar hai","QR for ₹"+fmt(tv)+" is ready");log("QR shown  ₹"+fmt(tv)+"  ref="+st.ref+"  bill="+st.bill);sync();
   }

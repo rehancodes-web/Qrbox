@@ -67,7 +67,7 @@
   </div></section>
 
   <section class="band band-sunk"><div class="wrap">
-    <div class="head"><h2>New proportions, from real parts</h2><p class="lede">Each body is now sized around its screen and keypad instead of the other way round. Mandi gets smaller and cheaper; Dukaan switches to a portrait 2.8" screen, which is the most common and cheapest TFT size and suits a QR above the amount.</p></div>
+    <div class="head"><h2>New proportions, from real parts</h2><p class="lede">Each body is now sized around its screen and keypad instead of the other way round. Mandi gets smaller and cheaper; Dukaan was first drawn with a portrait 2.8" screen and a keypad; the decision below moved it to a 3.5" touch screen.</p></div>
     <div class="tw"><table class="t">
       <thead><tr><th>Model</th><th>Body (mm)</th><th>Screen</th><th>Screen share of face width</th><th>Keys</th><th>Change from v1</th></tr></thead>
       <tbody>
@@ -84,7 +84,7 @@
   </div></section>
 
   <section class="band band-sunk"><div class="wrap">
-    <div class="head"><h2>The screen system</h2><p class="lede">One layout grammar on all three screens: status line, QR, amount, one line of state. Drawn at real pixel resolution. Mandi’s e-paper is pure black and white; Dukaan and Pro use white with colour only for state.</p></div>
+    <div class="head"><h2>The screen system</h2><p class="lede">One layout grammar on all three screens. While a QR is up, it fills the whole screen with nothing else on it; the amount, name and status live on the other screens, the voice and the light bar. Drawn at real pixel resolution. Mandi’s e-paper is pure black and white; Dukaan and Pro use white with colour only for state.</p></div>
     <div id="screens"></div>
   </div></section>
 
@@ -232,14 +232,7 @@ function scr(model,state){
     t(svg,W-f(12),H*.55+f(44),"Press ✓ to show QR",f(ep?15:12),mute,"end",600);
     t(svg,f(10),H-f(14),model==="mandi"?"Day ₹2,340":"Bill #1042",f(ep?13:11),mute,"start",600);
   }else if(state==="qr"){
-    status();
-    if(model==="mandi"){var q=f(150);el("path",{d:qrPath(cx-q/2,f(28),q),fill:"#111"},svg);t(svg,cx,H-f(24),"₹40",f(36),ink,"middle",800);}
-    else if(model==="dukaan"){var q2=f(176);t(svg,f(10),f(34),"Sharma General Store",f(12),mute,"start",600);el("path",{d:qrPath(cx-q2/2,f(48),q2),fill:"#111"},svg);t(svg,cx,f(256),"₹240.00",f(34),ink,"middle",800);t(svg,cx,f(280),"Bill #1042",f(12),mute,"middle",600);el("rect",{x:f(10),y:H-f(30),width:W-f(20),height:f(22),rx:f(5),fill:"#E4F2F8"},svg);t(svg,cx,H-f(19),"Waiting for payment",f(12),"#0B5A72","middle",700);}
-    else{var q3=f(140);el("path",{d:qrPath(f(12),f(34),q3),fill:"#111"},svg);t(svg,f(162),f(52),"Pay",f(10),mute,"start",600);t(svg,f(160),f(76),"₹1,280",f(21),ink,"start",800);t(svg,f(162),f(100),"Bill 20417",f(10),mute,"start",600);t(svg,f(162),f(116),"FreshMart",f(10),mute,"start",600);
-      ["Sale","Tip","Refund","Shift"].forEach(function(s,i){el("rect",{x:f(12+i*55),y:f(186),width:f(51),height:f(20),rx:f(5),fill:i?"#EEF1F0":"#14201E"},svg);t(svg,f(37.5+i*55),f(196),s,f(10),i?"#4B5755":"#fff","middle",600);});
-      el("rect",{x:f(12),y:H-f(26),width:W-f(24),height:f(18),rx:f(5),fill:"#E4F2F8"},svg);t(svg,cx,H-f(17),"Waiting for payment",f(10),"#0B5A72","middle",700);}
-    if(!ep){t(svg,W-f(12),f(34),"Demo",f(10),"#B23A2E",
-      "end",700);} else t(svg,cx,f(22),"",1,ink);
+    var side=Math.min(W,H),qz=side*0.08;el("path",{d:qrPath((W-side)/2+qz,(H-side)/2+qz,side-2*qz),fill:"#111"},svg);
   }else if(state==="paid"){
     if(!ep)el("rect",{width:W,height:H,fill:"#1E8449"},svg);
     var gc=ep?"#111":"#FFFFFF",tc=ep?"#111":"#FFFFFF";
@@ -265,7 +258,7 @@ var wrap=document.getElementById("screens");
   var row=document.createElement("div");row.className="scr-row m-"+mo;
   row.innerHTML='<div class="stack"><span class="model-name">'+mo[0].toUpperCase()+mo.slice(1)+'</span><p class="small muted">'+S[mo].name+'</p></div>';
   var grid=document.createElement("div");grid.className="scr-grid";
-  [["entry","Typing the amount"],["qr","QR shown"],["paid","Paid"],["pending","Bank is slow"]].forEach(function(st){
+  [["entry","Typing the amount"],["qr","QR shown: full screen"],["paid","Paid"],["pending","Bank is slow"]].forEach(function(st){
     var fig=document.createElement("figure");var sv=scr(mo,st[0]);
     sv.style.maxWidth=mo==="mandi"?"150px":mo==="dukaan"?"150px":"200px";
     fig.appendChild(sv);var cap=document.createElement("figcaption");cap.textContent=st[1];fig.appendChild(cap);grid.appendChild(fig);
