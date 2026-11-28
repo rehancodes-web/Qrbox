@@ -30,7 +30,7 @@
     foot.innerHTML='<div class="wrap"><div class="cols">'+
       '<div><h4>Models</h4><a href="mandi.html">SealBox Mandi</a><a href="dukaan.html">SealBox Dukaan</a><a href="pro.html">SealBox Pro</a><a href="models.html">Compare models</a></div>'+
       '<div><h4>How it works</h4><a href="assembly.html">Inside the box</a><a href="payments.html">How payments work</a><a href="security.html">Security</a><a href="ecosystem.html">Ecosystem</a></div>'+
-      '<div><h4>For builders</h4><a href="build.html">Build guide</a><a href="build.html#bom">Parts lists</a><a href="build.html#ble">Bluetooth protocol</a><a href="build.html#cert">Certification</a></div>'+
+      '<div><h4>For builders</h4><a href="build.html">Build guide</a><a href="design.html">Design plan</a><a href="build.html#bom">Parts lists</a><a href="build.html#ble">Bluetooth protocol</a><a href="build.html#cert">Certification</a></div>'+
       '<div><h4>Buying</h4><a href="pricing.html">Pricing</a><a href="faq.html">FAQ</a><a href="sources.html">Sources</a></div>'+
       '</div><p>SealBox is a prototype under development. It is not certified by NPCI, RBI, BIS or WPC yet. Demo QR codes on this site point to a placeholder UPI ID and cannot receive money. Figures marked <span class="ev ev-a">assumed</span> are design targets, <span class="ev ev-r">reported</span> come from the sources page, <span class="ev ev-d">derived</span> are calculated.</p></div>';
   }

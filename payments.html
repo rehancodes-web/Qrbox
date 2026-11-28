@@ -24,7 +24,7 @@
       <div class="seg" role="group" aria-label="Verification tier"><button type="button" id="tBiz" aria-pressed="true">Business tier, merchant account</button><button type="button" id="tSolo" aria-pressed="false">Solo tier, personal UPI ID</button></div>
       <button class="btn sm line" type="button" id="play">Play the journey</button>
     </div>
-    <p class="small muted" style="margin:8px 0 20px">Mandi usually runs Solo. Dukaan runs either. Pro runs Business, and on the store network it skips the phone step entirely.</p>
+    <p class="small muted" style="margin:8px 0 20px">Mandi usually runs Solo and confirms through your phone over Bluetooth. Dukaan runs either; on shop Wi-Fi it can skip the phone. Pro runs Business over Wi-Fi and never needs a phone.</p>
     <ol class="journey" id="j"></ol>
     <p class="small muted" style="margin-top:14px">Times are typical <span class="ev ev-a">assumed</span>. NPCI cut the response time for UPI pay requests from 30 to 15 seconds in 2025 <span class="ev ev-r">reported</span>.</p>
   </div></section>
@@ -75,7 +75,7 @@
     ["~4 s","l-npci","NPCI switch","NPCI routes it","The switch passes the payment to your side. Both sides share a 12-digit UTR."],
     ["~4.5 s","l-bank","Payment partner","Your partner bank credits","Marks your sale reference as paid."],
     ["~5 s","l-you","SealBox server","Signed alert from the partner","The server checks the signature, reference and amount."],
-    ["~5.5 s","l-you","Your phone or store network","“PAID” is signed","Your phone, or Pro itself on the store network, signs PAID(reference, ₹40, UTR, counter) with the key it shares with the box."],
+    ["~5.5 s","l-you","Your phone or the box’s Wi-Fi","“PAID” is signed","Your phone over Bluetooth (Mandi, Dukaan), or the box itself over Wi-Fi (Dukaan, Pro), signs PAID(reference, ₹40, UTR, counter) with the key it shares with the box."],
     ["~6 s","l-box","SealBox","Box turns green","Signature, reference, amount and counter all check out. Green light, “₹40 mil gaye”."],
     ["Next banking day","l-bank","Your bank account","Money settles","The partner pays the day’s sales into your account by T+1."]],
    solo:[

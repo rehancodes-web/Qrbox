@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SealBox Design Plan</title>
+<meta name="description" content="Industrial design plan for the SealBox family: diagnosis, principles, proportions, three directions and the screen system.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.board{background:#ECEEEC;border-radius:22px;padding:clamp(18px,3vw,36px);overflow-x:auto}
+:root[data-theme="dark"] .board{background:#1A2221}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .board{background:#1A2221}}
+.dir{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:28px;align-items:center;padding:26px 0;border-top:1px solid var(--line)}
+.dir:first-child{border-top:0}
+.dir h3{font-size:1.5rem;font-variation-settings:"wdth" 110}
+.dir .letter{font:800 3rem/1 var(--f-display);color:var(--ink-3)}
+.dir svg{width:100%;height:auto;display:block;min-width:620px}
+.scr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:end}
+.scr-grid figure{margin:0;display:grid;gap:8px;justify-items:center}
+.scr-grid figcaption{font-size:.88rem;color:var(--ink-2);text-align:center}
+.scr-grid svg{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 0 0 6px #1B1F20,0 0 0 7px #3A4244}
+.scr-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}
+@media (max-width:820px){.dir,.scr-row{grid-template-columns:1fr}.scr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header id="site-head"></header>
+<main>
+  <section class="page-hero"><div class="wrap">
+    <span class="kicker">Design plan</span>
+    <h1>Designing the SealBox family properly</h1>
+    <p class="lede">The first renders were placeholders. This plan starts again from what the box must do at a counter, sets proportions from real part sizes, and shows three industrial-design directions drawn to the same scale. Pick one and the site, simulators and teardown get rebuilt in it.</p>
+  </div></section>
+
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="panel" style="border:2px solid var(--ink)">
+      <h2 style="font-size:1.7rem">Decision</h2>
+      <ul>
+        <li><strong>Look:</strong> direction A, the counter calculator. Dark matte graphite body, one accent per model on the light bar and the ✓ ring.</li>
+        <li><strong>Mandi:</strong> 16 physical round keys in one conductive silicone sheet. It is the cheapest key at volume (no switches, the rubber pills short gold pads on the board) and it seals out rain. A printed membrane keypad is the fallback for the first pilot batch, since it needs no tooling.</li>
+        <li><strong>Dukaan:</strong> 3.5" capacitive touch screen with only ✕ and ✓ as physical keys. The touch panel adds about ₹120 but removes the ₹60 keypad and lets the screen carry Bill, Khata, 123 and Print.</li>
+        <li><strong>Pro:</strong> 4" capacitive touch screen with ✕, Home and ✓ keys.</li>
+        <li><strong>Radios:</strong> Mandi Bluetooth only. Dukaan Bluetooth and Wi-Fi. Pro Wi-Fi only, with no Ethernet and Bluetooth switched off.</li>
+      </ul>
+      <p class="muted small">The directions below are kept as the record of what was considered. Dukaan is drawn there with its earlier keypad.</p>
+    </div>
+    <div id="final" class="board" style="margin-top:22px;display:grid;grid-template-columns:repeat(3,auto);gap:clamp(16px,4vw,48px);justify-content:center;align-items:end"></div>
+  </div></section>
+  <section class="band band-sunk"><div class="wrap grid-2">
+    <div class="panel"><h2 style="font-size:1.6rem">What was wrong</h2><ul>
+      <li><strong>Screens were too small for their bodies.</strong> Mandi’s screen used 29% of the face width, so the QR was a stamp in a sea of yellow plastic.</li>
+      <li><strong>The QR wasn’t the hero.</strong> It shared space with five labels, and the amount overflowed its column.</li>
+      <li><strong>Keys looked like web buttons.</strong> Flat rectangles with gradients, no sense of rubber, travel or concavity.</li>
+      <li><strong>No family.</strong> Three bodies, three key shapes, three colour logics. Nothing said these come from one maker.</li>
+      <li><strong>Cheap details.</strong> Stencil model names, a giant DEMO stamp, a status dot floating in a corner.</li>
+    </ul></div>
+    <div class="panel"><h2 style="font-size:1.6rem">Five rules for the redesign</h2><ol>
+      <li><strong>Screen first.</strong> The QR is the largest object on the face. The amount is the second. Everything else is small.</li>
+      <li><strong>One silhouette, three sizes.</strong> Same corner ratio, same key shape, same light bar, same green ✓ in the same place on every model.</li>
+      <li><strong>One accent per model, on one part.</strong> The model colour lives on the light bar and the ✓ key ring, not the whole body.</li>
+      <li><strong>Calculator ergonomics.</strong> ✕ top right, ✓ bottom right where the right thumb lands, keys at least 12 mm.</li>
+      <li><strong>Cheap to mould.</strong> Two-part shell, one silicone keypad, no decorative parts that need their own tool.</li>
+    </ol></div>
+  </div></section>
+
+  <section class="band band-sunk"><div class="wrap">
+    <div class="head"><h2>New proportions, from real parts</h2><p class="lede">Each body is now sized around its screen and keypad instead of the other way round. Mandi gets smaller and cheaper; Dukaan switches to a portrait 2.8" screen, which is the most common and cheapest TFT size and suits a QR above the amount.</p></div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Model</th><th>Body (mm)</th><th>Screen</th><th>Screen share of face width</th><th>Keys</th><th>Change from v1</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Mandi</strong></td><td>72 × 122 × 20</td><td>1.54" e-paper, 200 × 200, window 34 mm</td><td>47% <span class="ev ev-d">derived</span> (was 29%)</td><td>16 round, 13 mm, 15.5 mm pitch</td><td>Calculator-size, fits a hand and a shirt pocket, less plastic</td></tr>
+        <tr><td><strong>Dukaan</strong></td><td>100 × 168 × 22</td><td>2.8" IPS portrait, 240 × 320, window 46 × 60</td><td>46%</td><td>20 rounded-square, 17 mm</td><td>Portrait screen, cheaper panel (about ₹220 <span class="ev ev-a">assumed</span>)</td></tr>
+        <tr><td><strong>Pro</strong></td><td>116 × 160 × 26</td><td>4" IPS touch, 480 × 480, under edge-to-edge glass</td><td>62% (active), 86% glass</td><td>3 hardware keys</td><td>Glass front, slimmer frame</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="head"><h2>Three directions, drawn to scale</h2><p class="lede">Same parts, same proportions, three different characters. All nine boxes are drawn at the same millimetre scale, so Mandi really is that much smaller than Pro.</p></div>
+    <div class="board" id="board"></div>
+  </div></section>
+
+  <section class="band band-sunk"><div class="wrap">
+    <div class="head"><h2>The screen system</h2><p class="lede">One layout grammar on all three screens: status line, QR, amount, one line of state. Drawn at real pixel resolution. Mandi’s e-paper is pure black and white; Dukaan and Pro use white with colour only for state.</p></div>
+    <div id="screens"></div>
+  </div></section>
+
+  <section class="band"><div class="wrap grid-2">
+    <div class="panel"><h2 style="font-size:1.5rem">Colour, material, finish</h2><ul>
+      <li><strong>Plastic:</strong> PC + ABS, fine matte texture (MT-11010 class) to hide scratches and fingerprints.</li>
+      <li><strong>Keypad:</strong> one silicone sheet, 60 Shore A, laser-etched legends that can’t wear off.</li>
+      <li><strong>Glass:</strong> Mandi has a hard-coated PC window; Dukaan and Pro use toughened anti-glare glass.</li>
+      <li><strong>Accent:</strong> marigold for Mandi, peacock blue for Dukaan, indigo for Pro, on the light bar and the ✓ ring.</li>
+      <li><strong>Brand:</strong> small debossed wordmark under the keys, no printed model names on the front.</li>
+    </ul></div>
+    <div class="panel"><h2 style="font-size:1.5rem">What happens after you pick</h2><ol>
+      <li>Simulators on every model page redrawn in the chosen direction, as proper SVG renders.</li>
+      <li>Screens rebuilt on the pixel grids above, with a cleaner demo mark.</li>
+      <li>Teardown geometry updated to the new dimensions and parts.</li>
+      <li>Build guide parts list and Dukaan screen updated.</li>
+    </ol></div>
+  </div></section>
+</main>
+<footer id="site-foot"></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/device.js"></script>
+<script>
+(function(){
+var NS="http://www.w3.org/2000/svg", uid=0;
+function qr(text){return SB.qrMatrix(text)||SB.fakeMatrix(29);}
+function qrPath(x,y,s,t){return SB.qrPath(qr(t||"upi://pay?pa=demo@sealbox&pn=Demo&am=40.00&cu=INR&tr=SB7K2P9Q4M1X"),x,y,s);}
+var ACC={mandi:"#E5A000",dukaan:"#0B6E83",pro:"#3B3F9C"};
+var DIRS={
+  A:{name:"Counter calculator",letter:"A",blurb:"Dark matte body, round concave keys, a green ✓ and an orange ✕. Borrowed from the best desk calculators: serious, legible, made to be pressed ten thousand times a day.",
+     body:["#33322F","#262523"],edge:"#141413",key:["#D9D6CF","#BDB9B0"],keyText:"#26252",ok:"#3E8E5A",no:"#E0691B",round:true,frame:null},
+  B:{name:"Soft white slab",letter:"B",blurb:"Matte white body with a black glass front over the screen and light pill keys. Calm and clean, closer to a modern card terminal. The model colour runs as a thin band along the base.",
+     body:["#FAFAF8","#E4E6E3"],edge:"#C9CECB",key:["#F3F4F2","#E1E4E1"],keyText:"#1E2422",ok:"#1F8A4C",no:"#C2463B",round:false,glass:true,band:true},
+  C:{name:"Market tough",letter:"C",blurb:"Bright model-colour shell inside a dark rubber bumper, chunky square keys with big legends and a hang hole. Built to survive a cart, and to be spotted across a market.",
+     body:null,edge:"#1C2022",key:["#30363A","#22272A"],keyText:"#F4F6F5",ok:"#2E9E5B",no:"#D0473C",round:false,bumper:true}
+};
+DIRS.A.keyText="#262523";
+var M={
+  mandi:{w:72,h:122,r:14,scr:[19,13,34,34],ep:true,keys:{cols:4,rows:4,x0:12.25,y0:62,px:15.5,py:15,kw:13,kh:12,leg:[["1","2","3","✕"],["4","5","6","⌫"],["7","8","9","123"],["◂)","0","00","✓"]]}},
+  dukaan:{w:100,h:168,r:16,scr:[27,13,46,60],keys:{cols:4,rows:5,x0:18.5,y0:89,px:21,py:15,kw:17,kh:11.5,leg:[["Bill","Khata","123","Print"],["1","2","3","✕"],["4","5","6","⌫"],["7","8","9","."],["00","0","◂)","✓"]]}},
+  pro:{w:116,h:160,r:17,scr:[22,15,72,72],glass:[8,8,100,104],keys:{cols:3,rows:1,x0:12,y0:126,px:32,py:0,kw:28,kh:14,leg:[["✕","⌂","✓"]]}}
+};
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function grad(defs,c1,c2,vert,radial){var id="g"+(uid++);var g=el(radial?"radialGradient":"linearGradient",radial?{id:id,cx:"45%",cy:"35%",r:"75%"}:{id:id,x1:0,y1:0,x2:vert?0:1,y2:vert?1:0.2},defs);el("stop",{offset:"0",  "stop-color":c1},g);el("stop",{offset:"1","stop-color":c2},g);return "url(#"+id+")";}
+function screen(g,model,x,y,w,h){
+  var ep=M[model].ep;
+  el("rect",{x:x,y:y,width:w,height:h,rx:ep?.6:.8,fill:ep?"#E8E7DF":"#FFFFFF"},g);
+  var pad=w*.08, txt=ep?"#111":"#14201E";
+  if(model==="mandi"){
+    var q=w*.62;el("path",{d:qrPath(x+(w-q)/2,y+pad*1.1,q),fill:"#111"},g);
+    t(g,x+w/2,y+h-pad*1.05,"₹40",w*.17,txt,"middle",800);
+  }else if(model==="dukaan"){
+    t(g,x+pad,y+pad*1.1,"Sharma General Store",w*.065,"#55625F","start",600);
+    var q2=w*.74;el("path",{d:qrPath(x+(w-q2)/2,y+pad*2,q2),fill:"#111"},g);
+    t(g,x+w/2,y+pad*2+q2+w*.13,"₹240.00",w*.15,txt,"middle",800);
+    el("rect",{x:x+pad,y:y+h-pad-w*.12,width:w-2*pad,height:w*.12,rx:1,fill:"#E4F2F8"},g);
+    t(g,x+w/2,y+h-pad-w*.06,"Waiting for payment",w*.06,"#0B5A72","middle",700);
+  }else{
+    var q3=w*.56;el("path",{d:qrPath(x+pad,y+pad*1.6,q3),fill:"#111"},g);
+    t(g,x+pad*1.6+q3,y+pad*2.4,"Pay",w*.045,"#6B7674","start",600);
+    t(g,x+pad*1.6+q3,y+pad*2.4+w*.09,"₹1,280",w*.085,txt,"start",800);
+    t(g,x+pad*1.6+q3,y+pad*2.4+w*.17,"Bill 20417",w*.04,"#55625F","start",600);
+    t(g,x+pad*1.6+q3,y+pad*2.4+w*.23,"FreshMart",w*.04,"#55625F","start",600);
+    el("rect",{x:x+pad,y:y+h-pad-w*.11,width:w-2*pad,height:w*.11,rx:1,fill:"#E4F2F8"},g);
+    t(g,x+w/2,y+h-pad-w*.055,"Waiting for payment",w*.045,"#0B5A72","middle",700);
+  }
+}
+function t(g,x,y,s,size,fill,anchor,weight){var e=el("text",{x:x,y:y,"font-size":size,fill:fill,"text-anchor":anchor||"middle","font-weight":weight||700,"font-family":"Instrument Sans, Arial, sans-serif","dominant-baseline":"central"},g);e.textContent=s;return e;}
+function device(svg,defs,dir,model,ox,oy){
+  var D=DIRS[dir],m=M[model],g=el("g",{transform:"translate("+ox+","+oy+")"},svg),a=ACC[model];
+  el("rect",{x:1.2,y:2.6,width:m.w,height:m.h,rx:m.r,fill:"rgba(20,30,28,.18)"},g);
+  if(D.bumper){
+    el("rect",{x:0,y:0,width:m.w,height:m.h,rx:m.r,fill:grad(defs,"#3A4042","#202426",true)},g);
+    el("rect",{x:3.2,y:3.2,width:m.w-6.4,height:m.h-6.4,rx:m.r-3,fill:grad(defs,shade(a,1.12),shade(a,.9),true)},g);
+    el("rect",{x:3.2,y:3.2,width:m.w-6.4,height:m.h-6.4,rx:m.r-3,fill:"none",stroke:"rgba(255,255,255,.25)","stroke-width":.4},g);
+    el("circle",{cx:m.w-9,cy:9,r:2.6,fill:"#1C2022"},g);
+  }else{
+    el("rect",{x:0,y:0,width:m.w,height:m.h,rx:m.r,fill:grad(defs,D.body[0],D.body[1],true)},g);
+    el("rect",{x:.4,y:.4,width:m.w-.8,height:m.h-.8,rx:m.r-.4,fill:"none",stroke:dir==="A"?"rgba(255,255,255,.08)":"rgba(255,255,255,.9)","stroke-width":.6},g);
+    el("rect",{x:0,y:0,width:m.w,height:m.h,rx:m.r,fill:"none",stroke:D.edge,"stroke-width":.5},g);
+    if(D.band){var b=el("path",{d:"M0 "+(m.h-m.r)+" A"+m.r+" "+m.r+" 0 0 0 "+m.r+" "+m.h+" H"+(m.w-m.r)+" A"+m.r+" "+m.r+" 0 0 0 "+m.w+" "+(m.h-m.r)+" V"+(m.h-m.r+1.6)+" A"+m.r+" "+m.r+" 0 0 1 "+(m.w-m.r)+" "+(m.h+1.6-1.6)+"Z",fill:a,opacity:0},g);el("rect",{x:m.r*.8,y:m.h-2.2,width:m.w-m.r*1.6,height:1.4,rx:.7,fill:a},g);}
+  }
+  var lb=[m.w*.3,3.8,m.w*.4,1.3];el("rect",{x:lb[0],y:lb[1]+(D.bumper?1.4:0),width:lb[2],height:lb[3],rx:.65,fill:a},g);
+  var s=m.scr;
+  if(m.glass&&(D.glass||dir!=="C"||true)){var gl=m.glass;el("rect",{x:gl[0],y:gl[1],width:gl[2],height:gl[3],rx:6,fill:"#111617"},g);el("path",{d:"M"+(gl[0]+4)+" "+(gl[1]+gl[3]-4)+" L"+(gl[0]+gl[2]*.55)+" "+(gl[1]+4)+" L"+(gl[0]+gl[2]*.68)+" "+(gl[1]+4)+" L"+(gl[0]+gl[2]*.13)+" "+(gl[1]+gl[3]-4)+"Z",fill:"rgba(255,255,255,.05)"},g);}
+  else if(D.glass){el("rect",{x:s[0]-5,y:s[1]-5,width:s[2]+10,height:s[3]+10,rx:4,fill:"#111617"},g);}
+  else{el("rect",{x:s[0]-2.6,y:s[1]-2.6,width:s[2]+5.2,height:s[3]+5.2,rx:3,fill:"#16191A"},g);el("rect",{x:s[0]-2.6,y:s[1]-2.6,width:s[2]+5.2,height:s[3]+5.2,rx:3,fill:"none",stroke:dir==="A"?"rgba(0,0,0,.6)":"rgba(0,0,0,.25)","stroke-width":.5},g);}
+  screen(g,model,s[0],s[1],s[2],s[3]);
+  if(model==="pro")t(g,m.w/2,m.glass[1]+m.glass[3]-9,"TAP",3,"#7E898B","middle",700);
+  var K=m.keys;
+  for(var r=0;r<K.rows;r++)for(var c=0;c<K.cols;c++){
+    var L=K.leg[r][c], kx=K.x0+c*K.px, ky=K.y0+r*K.py, isOk=L==="✓", isNo=L==="✕", fn=model==="dukaan"&&r===0;
+    var fill=isOk?D.ok:isNo?D.no:fn?(dir==="C"?"#1A1E20":shade(a,dir==="B"?1:1)):null;
+    var tc=(isOk||isNo||(fn))?"#FFFFFF":D.keyText;
+    if(D.round&&model!=="pro"){
+      var rr=K.kw/2,cx=kx+rr,cy=ky+K.kh/2;
+      el("circle",{cx:cx,cy:cy+.6,r:rr,fill:"rgba(0,0,0,.45)"},g);
+      el("circle",{cx:cx,cy:cy,r:rr,fill:fill?grad(defs,shade(fill,1.12),shade(fill,.88),false,true):grad(defs,D.key[0],D.key[1],false,true)},g);
+      el("circle",{cx:cx,cy:cy,r:rr-1.1,fill:"none",stroke:"rgba(0,0,0,.12)","stroke-width":.5},g);
+      t(g,cx,cy,L,fn?3:(L.length>1?3:4.2),tc,"middle",700);
+      if(isOk)el("circle",{cx:cx,cy:cy,r:rr+1,fill:"none",stroke:a,"stroke-width":.7},g);
+    }else{
+      var rx=dir==="B"?K.kh/2:2.4;
+      el("rect",{x:kx,y:ky+.7,width:K.kw,height:K.kh,rx:rx,fill:dir==="B"?"rgba(0,0,0,.10)":"rgba(0,0,0,.5)"},g);
+      el("rect",{x:kx,y:ky,width:K.kw,height:K.kh,rx:rx,fill:fill?grad(defs,shade(fill,1.1),shade(fill,.92),true):grad(defs,D.key[0],D.key[1],true),stroke:dir==="B"?"#CBD1CE":"rgba(255,255,255,.07)","stroke-width":.4},g);
+      t(g,kx+K.kw/2,ky+K.kh/2,L,fn?3.1:(L.length>1?3:4.2),tc,"middle",700);
+      if(isOk)el("rect",{x:kx-.9,y:ky-.9,width:K.kw+1.8,height:K.kh+1.8,rx:rx+.9,fill:"none",stroke:a,"stroke-width":.7},g);
+    }
+  }
+  t(g,m.w/2,m.h-(D.band?6:5.5),"sealbox",2.6,dir==="A"?"#6E6B66":dir==="B"?"#9AA3A0":"rgba(0,0,0,.45)","middle",700);
+  return g;
+}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=Math.min(255,Math.round((n>>16)*f)),g=Math.min(255,Math.round((n>>8&255)*f)),b=Math.min(255,Math.round((n&255)*f));return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+var fin=document.getElementById("final");[["mandi","40",170],["dukaan","240",190],["pro","1280",260]].forEach(function(x){var d=document.createElement("div");d.style.width=x[2]+"px";d.style.maxWidth="100%";fin.appendChild(d);SB.Device(d,x[0],{static:true,amount:x[1]});});
+var board=document.getElementById("board");
+["A","B","C"].forEach(function(k){
+  var D=DIRS[k],row=document.createElement("div");row.className="dir";
+  row.innerHTML='<div class="stack"><span class="letter">'+D.letter+'</span><h3>'+D.name+'</h3><p class="muted">'+D.blurb+'</p></div>';
+  var svg=el("svg",{viewBox:"-4 -6 340 190",role:"img","aria-label":"Direction "+k+": Mandi, Dukaan and Pro drawn to scale"}),defs=el("defs",{},svg);
+  device(svg,defs,k,"mandi",0,50);device(svg,defs,k,"dukaan",92,4);device(svg,defs,k,"pro",214,8);
+  [["Mandi",36,177],["Dukaan",142,177],["Pro",272,177]].forEach(function(l){t(svg,l[1],l[2],l[0],4,"#6E7B78","middle",600);});
+  row.appendChild(svg);board.appendChild(row);
+});
+/* screen system */
+var S={
+  mandi:{w:200,h:200,ep:true,name:"Mandi, 1.54\" e-paper, 200 × 200"},
+  dukaan:{w:240,h:320,name:"Dukaan, 2.8\" IPS, 240 × 320"},
+  pro:{w:480,h:480,name:"Pro, 4\" IPS touch, 480 × 480"}
+};
+function scr(model,state){
+  var c=S[model],W=c.w,H=c.h,ep=!!c.ep,svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":model+" "+state+" screen"});
+  var bg=ep?"#E8E7DF":"#FFFFFF",ink=ep?"#111111":"#14201E",mute=ep?"#111111":"#5B6765";
+  var k=W/240, f=function(n){return n*k;};
+  el("rect",{width:W,height:H,fill:bg},svg);
+  function status(){t(svg,f(10),f(14),model==="pro"?"10:42  Asha":model==="dukaan"?"10:42":"86%",f(ep?13:11),mute,"start",600);
+    el("rect",{x:W-f(34),y:f(8),width:f(20),height:f(11),rx:f(2.5),fill:"none",stroke:mute,"stroke-width":f(1.6)},svg);el("rect",{x:W-f(31.5),y:f(10.5),width:f(13),height:f(6),rx:f(1),fill:mute},svg);
+    if(!ep){t(svg,W-f(44),f(14),"ᛒ",f(12),mute,"middle",700);}
+    else t(svg,W-f(44),f(14),"ᛒ",f(13),mute,"middle",700);}
+  var cx=W/2;
+  if(state==="entry"){
+    status();t(svg,f(10),f(40),model==="pro"?"FreshMart, Counter 3":model==="dukaan"?"Sharma General Store":"Ramu Sabzi",f(ep?16:13),mute,"start",600);
+    t(svg,W-f(12),H*.55,"₹"+(model==="mandi"?"40":model==="dukaan"?"240.00":"1,280"),f(model==="pro"?44:ep?54:40),ink,"end",800);
+    el("rect",{x:f(10),y:H*.55+f(26),width:W-f(20),height:f(1.5),fill:ep?"#111":"#E2E7E5"},svg);
+    t(svg,W-f(12),H*.55+f(44),"Press ✓ to show QR",f(ep?15:12),mute,"end",600);
+    t(svg,f(10),H-f(14),model==="mandi"?"Day ₹2,340":"Bill #1042",f(ep?13:11),mute,"start",600);
+  }else if(state==="qr"){
+    status();
+    if(model==="mandi"){var q=f(150);el("path",{d:qrPath(cx-q/2,f(28),q),fill:"#111"},svg);t(svg,cx,H-f(24),"₹40",f(36),ink,"middle",800);}
+    else if(model==="dukaan"){var q2=f(176);t(svg,f(10),f(34),"Sharma General Store",f(12),mute,"start",600);el("path",{d:qrPath(cx-q2/2,f(48),q2),fill:"#111"},svg);t(svg,cx,f(256),"₹240.00",f(34),ink,"middle",800);t(svg,cx,f(280),"Bill #1042",f(12),mute,"middle",600);el("rect",{x:f(10),y:H-f(30),width:W-f(20),height:f(22),rx:f(5),fill:"#E4F2F8"},svg);t(svg,cx,H-f(19),"Waiting for payment",f(12),"#0B5A72","middle",700);}
+    else{var q3=f(140);el("path",{d:qrPath(f(12),f(34),q3),fill:"#111"},svg);t(svg,f(162),f(52),"Pay",f(10),mute,"start",600);t(svg,f(160),f(76),"₹1,280",f(21),ink,"start",800);t(svg,f(162),f(100),"Bill 20417",f(10),mute,"start",600);t(svg,f(162),f(116),"FreshMart",f(10),mute,"start",600);
+      ["Sale","Tip","Refund","Shift"].forEach(function(s,i){el("rect",{x:f(12+i*55),y:f(186),width:f(51),height:f(20),rx:f(5),fill:i?"#EEF1F0":"#14201E"},svg);t(svg,f(37.5+i*55),f(196),s,f(10),i?"#4B5755":"#fff","middle",600);});
+      el("rect",{x:f(12),y:H-f(26),width:W-f(24),height:f(18),rx:f(5),fill:"#E4F2F8"},svg);t(svg,cx,H-f(17),"Waiting for payment",f(10),"#0B5A72","middle",700);}
+    if(!ep){t(svg,W-f(12),f(34),"Demo",f(10),"#B23A2E",
+      "end",700);} else t(svg,cx,f(22),"",1,ink);
+  }else if(state==="paid"){
+    if(!ep)el("rect",{width:W,height:H,fill:"#1E8449"},svg);
+    var gc=ep?"#111":"#FFFFFF",tc=ep?"#111":"#FFFFFF";
+    el("circle",{cx:cx,cy:H*.36,r:f(30),fill:"none",stroke:gc,"stroke-width":f(5)},svg);
+    el("path",{d:"M"+(cx-f(13))+" "+(H*.36)+" l"+f(9)+" "+f(9)+" l"+f(18)+" "+(-f(19)),fill:"none",stroke:gc,"stroke-width":f(5),"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+    t(svg,cx,H*.6,"₹"+(model==="mandi"?"40":model==="dukaan"?"240":"1,280"),f(ep?40:34),tc,"middle",800);
+    t(svg,cx,H*.6+f(30),"मिल गए · received",f(ep?15:13),tc,"middle",700);
+    t(svg,cx,H-f(16),"UTR 531845297106",f(ep?12:10),tc,"middle",600);
+  }else{
+    status();
+    if(!ep)el("rect",{x:0,y:f(24),width:W,height:H-f(24),fill:"#FBEFD2"},svg);
+    var ac=ep?"#111":"#7A5000";
+    el("circle",{cx:cx,cy:H*.34,r:f(24),fill:"none",stroke:ac,"stroke-width":f(4)},svg);
+    el("path",{d:"M"+cx+" "+(H*.34-f(12))+" V"+(H*.34)+" l"+f(9)+" "+f(6),fill:"none",stroke:ac,"stroke-width":f(4),"stroke-linecap":"round"},svg);
+    t(svg,cx,H*.56,"Checking with bank",f(ep?17:15),ac,"middle",800);
+    t(svg,cx,H*.56+f(24),"Don’t hand over goods yet",f(ep?14:11),ac,"middle",600);
+    t(svg,cx,H-f(16),"Next check in 1:12",f(ep?13:10),ac,"middle",600);
+  }
+  return svg;
+}
+var wrap=document.getElementById("screens");
+["mandi","dukaan","pro"].forEach(function(mo){
+  var row=document.createElement("div");row.className="scr-row m-"+mo;
+  row.innerHTML='<div class="stack"><span class="model-name">'+mo[0].toUpperCase()+mo.slice(1)+'</span><p class="small muted">'+S[mo].name+'</p></div>';
+  var grid=document.createElement("div");grid.className="scr-grid";
+  [["entry","Typing the amount"],["qr","QR shown"],["paid","Paid"],["pending","Bank is slow"]].forEach(function(st){
+    var fig=document.createElement("figure");var sv=scr(mo,st[0]);
+    sv.style.maxWidth=mo==="mandi"?"150px":mo==="dukaan"?"150px":"200px";
+    fig.appendChild(sv);var cap=document.createElement("figcaption");cap.textContent=st[1];fig.appendChild(cap);grid.appendChild(fig);
+  });
+  row.appendChild(grid);wrap.appendChild(row);
+});
+})();
+</script>
+</body>
+</html>

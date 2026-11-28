@@ -32,376 +32,359 @@ var GOLD="#C9A54A",CHIP="#24292C",SILVER="#B9C1C5",BEIGE="#E3D4A2",WHITE="#EEF0E
 
 /* ---------------- MODELS ---------------- */
 var MODELS={};
+var SHELL="#33322F",SHELL_TOP="#3B3A37",SHELL_IN="#1E1D1B";
+function shellTray(g,fp,h,inset,bosses){
+  slab(g,fp,0,h,SHELL,{top:SHELL_TOP});
+  var f=flat(g,h);A.rect(f,fp[0]+inset,fp[1]+inset,fp[2]-fp[0]-2*inset,fp[3]-fp[1]-2*inset,SHELL_IN,4);
+  bosses.forEach(function(p){A.circ(f,p[0],p[1],3.2,"#4A4844");A.circ(f,p[0],p[1],1.1,"#111");});
+  A.rect(f,fp[0]+inset-1.4,fp[1]+inset-1.4,fp[2]-fp[0]-2*inset+2.8,fp[3]-fp[1]-2*inset+2.8,"none",5,{stroke:"#6A665F","stroke-width":.5,"stroke-dasharray":"2 1.5"});
+  return f;
+}
+function sideCut(g,face,a,b,z0,z1,fill){ // face: "front" (v=v1) or "right" (u=u1)
+  var p=face.f==="front"?[P(a,face.v,z0),P(b,face.v,z0),P(b,face.v,z1),P(a,face.v,z1)]:[P(face.u,a,z0),P(face.u,b,z0),P(face.u,b,z1),P(face.u,a,z1)];
+  el("polygon",{points:pts(p),fill:fill||"#0E0E0D"},g);
+}
+function frontShell(g,fp,z0,h,holes,extra){
+  slab(g,fp,z0,h,SHELL,{noTop:true});
+  var f=flat(g,z0+h);
+  el("path",{d:holePath(fp,holes),"fill-rule":"evenodd",fill:SHELL_TOP,stroke:"rgba(0,0,0,.35)","stroke-width":.6,"vector-effect":"non-scaling-stroke"},f);
+  if(extra)extra(f);return f;
+}
 
-/* MANDI: 96 x 104 x 24 mm */
+/* MANDI: 72 x 122 x 20 mm, Bluetooth only, 16 rubber keys */
 (function(){
-  var KU=[-33,-11,11,33], KV=[14,25,36,47];
-  var legends=[["1","2","3","✕"],["4","5","6","⌫"],["7","8","9","123"],["🔊","0","00","✓"]];
-  MODELS.mandi={name:"Mandi",fp:[-48,-52,48,52],gap:30,lift:46,dims:"96 × 104 × 24 mm",
+  var KU=[-23.25,-7.75,7.75,23.25], KV=[5,19.6,34.2,48.8], R=6.3;
+  var leg=[["1","2","3","✕"],["4","5","6","⌫"],["7","8","9","123"],["VOL","0","00","✓"]];
+  var fp=[-36,-61,36,61];
+  MODELS.mandi={name:"Mandi",fp:fp,gap:28,lift:40,dims:"72 × 122 × 20 mm",
   layers:[
-   {name:"Rear shell",sub:"marigold ABS, IPX4",draw:function(g){
-      slab(g,[-48,-52,48,52],0,16,"#E5A000",{top:"#EDB22A"});
-      var f=flat(g,16);A.rect(f,-45,-49,90,98,"#B98200",5);
-      [[-40,-44],[40,-44],[-40,44],[40,44]].forEach(function(p){A.circ(f,p[0],p[1],3.4,"#F0BC3F");A.circ(f,p[0],p[1],1.2,"#7A5400");});
-      for(var i=0;i<5;i++)A.rect(f,18+i*4,-46,1.6,10,"#6E4C00",.8);
-      A.rect(f,-30,0,52,1.4,"#A57300");A.rect(f,-30,30,52,1.4,"#A57300");
-      A.rect(f,-46.5,-50.5,93,101,"none",6,{stroke:"#7A5400","stroke-width":.6,"stroke-dasharray":"2 1.5"});
-      var p=[P(-6,52,6),P(6,52,6),P(6,52,9.2),P(-6,52,9.2)];el("polygon",{points:pts(p),fill:"#2A2A2A"},g);
-      var h=[P(48,-50,10),P(48,-42,10),P(48,-42,13),P(48,-50,13)];el("polygon",{points:pts(h),fill:"#6E4C00"},g);
+   {name:"Rear shell",sub:"graphite PC + ABS, hook slot",draw:function(g){
+      var f=shellTray(g,fp,13,3,[[-30,-55],[30,-55],[-30,55],[30,55]]);
+      for(var i=0;i<5;i++)A.rect(f,7+i*4.4,-40,1.6,14,"#0E0E0D",.8);
+      A.rect(f,-26,2,40,1.2,"#2A2926");A.rect(f,-26,36,40,1.2,"#2A2926");
+      A.rect(f,-20,-24,30,12,"#2A2926",2);
+      sideCut(g,{f:"front",v:61},-4.5,4.5,4.5,7.7);
+      sideCut(g,{f:"right",u:36},-56,-48,7,10,"#141413");
     },calls:[
-      [0,0,16,"Rear shell","ABS + PC, UV-stable marigold","2.2 mm walls, UV-stabilised so it doesn’t fade on a cart in the sun. Bright colour so it’s easy to spot and hard to lose."],
-      [40,44,16,"Screw bosses ×4","M2 self-tapping, tamper seal","Four M2 × 8 mm screws. A paper seal over one screw shows if the box was opened."],
-      [24,-41,16,"Speaker holes","rear-firing, mesh inside","Five slots behind the speaker, with a mesh to keep dust and water out."],
-      [0,52,7,"USB-C opening","bottom edge, faces down","Faces downward so rain doesn’t run into it. Any phone charger works."],
-      [48,-46,11.5,"Hook and lanyard slot","hang it on the cart","A moulded slot for a string or hook, so the box hangs at eye level on a cart or a pole."],
-      [-46.5,10,16,"Gasket groove","silicone O-ring, IPX4 target","A silicone cord sits in this groove so splashes can’t get in between the two halves."],
-      [-4,30,16,"Battery cradle ribs","hold the cell in place","Ribs stop the battery moving if the box is dropped."],
-      [-20,-20,16,"Label recess","serial, 5V⎓1A, WPC/BIS marks","Printed label: model, serial number, input rating, radio approval number and the e-waste symbol."]
+      [-20,10,13,"Rear shell","graphite PC + ABS, 2 mm walls","Matte graphite hides dirt and scratches on a cart. Fine texture, UV-stable."],
+      [30,55,13,"Screw bosses ×4","M2 × 6, tamper seal on one","A paper seal over one screw shows if the box was opened."],
+      [16,-33,13,"Speaker slots","rear-firing, mesh behind","Five slots with a dust and water mesh behind them."],
+      [0,61,6,"USB-C opening","bottom edge, faces down","Faces down so rain doesn’t run in. Any phone charger works."],
+      [36,-52,8.5,"Hook slot","hang it on the cart pole","A moulded slot for a string, hook or lanyard."],
+      [-34.6,10,13,"Gasket groove","silicone cord, IPX4 target","A silicone cord in this groove seals the two halves against splashes."],
+      [-6,19,13,"Battery ribs","stop the cell moving",""],
+      [-5,-18,13,"Label recess","serial, 5V⎓0.5A, WPC and BIS numbers","Model, serial, input rating, radio approval number and the e-waste symbol."]
     ]},
-   {name:"Battery and speaker",sub:"1,000 mAh LiPo, 1 W speaker",draw:function(g){
-      slab(g,[-44,-48,44,48],2,1.2,"#4A5352");
-      slab(g,[-32,-2,22,32],3.2,7,"#B7BEC2",{top:"#C9CFD2"});
-      var f=flat(g,10.2);A.text(f,-5,15,"1000 mAh",5,"#3B4644");A.text(f,-5,22,"3.7 V LiPo",3.6,"#55615F","middle",600);
-      slab(g,[22,4,30,12],3.2,1.4,"#1C7A47");
-      slab(g,[18,-46,42,-24],3.2,5,"#2A2F33",{top:"#33393D"});
-      var s=flat(g,8.2);[10,7.5,5,2.4].forEach(function(r,k){A.circ(s,30,-35,r,k%2?"#444B50":"#1D2124");});
-      slab(g,[-40,10,-34,16],3.2,3,"#F2F2F0");
-      var w=flat(g,4.4);el("path",{d:"M22 8 C10 8,-20 12,-37 13",stroke:"#C0392B","stroke-width":.9,fill:"none"},w);el("path",{d:"M22 9.5 C10 9.5,-20 13.5,-37 14.5",stroke:"#222","stroke-width":.9,fill:"none"},w);
+   {name:"Battery and speaker",sub:"1,000 mAh LiPo, 23 mm speaker",draw:function(g){
+      slab(g,[-33,-58,33,58],2,1.2,"#4A4844");
+      slab(g,[-25,2,25,36],3.2,7,"#B7BEC2",{top:"#C9CFD2"});
+      var f=flat(g,10.2);A.text(f,0,15,"1000 mAh",5,"#3B4644");A.text(f,0,22,"3.7 V LiPo",3.6,"#55615F","middle",600);
+      slab(g,[25,6,31,14],3.2,1.4,"#1C7A47");
+      slab(g,[6,-42,30,-18],3.2,4.5,"#2A2F33",{top:"#33393D"});
+      var s=flat(g,7.7);[10.5,7.8,5,2.4].forEach(function(r,k){A.circ(s,18,-30,r,k%2?"#444B50":"#1D2124");});
+      slab(g,[-31,40,-25,46],3.2,3,"#F2F2F0");
     },calls:[
-      [-5,15,10.2,"LiPo cell","1,000 mAh, 3.7 V, 803450","One pouch cell gives 5–7 days with an e-paper screen (target, to be measured)."],
-      [26,8,4.6,"Protection board","DW01 + 8205, cuts off at 2.5 V","Stops over-charge, over-discharge and short circuits. Required for BIS IS 16046-2."],
-      [-37,13,6.2,"JST-PH 2-pin","battery connector","Keyed so it can’t be plugged in backwards."],
-      [30,-35,8.2,"Speaker","28 mm, 8 Ω, 1 W","Loud enough to hear ‘₹40 mil gaye’ over a busy mandi. Faces the rear holes."],
-      [20,-26,8.2,"Acoustic gasket","foam ring seals the chamber","Seals the speaker to the shell so the sound comes out loud instead of rattling inside."],
-      [-38,-30,3.2,"Mid-frame","holds battery and speaker","A plastic tray that holds the heavy parts away from the circuit board."]
+      [0,15,10.2,"LiPo cell","1,000 mAh, 3.7 V, 803450","5–7 days per charge with e-paper (target, to measure in the pilot). BIS-registered cells only."],
+      [28,10,4.6,"Protection board","DW01 + 8205","Cuts off at over-charge, over-discharge and short circuit."],
+      [-28,43,6.2,"JST-PH plug","keyed, can’t go in backwards",""],
+      [18,-30,7.7,"Speaker","23 mm, 8 Ω, 1 W","Loud enough for ‘₹40 mil gaye’ in a busy mandi."],
+      [6,-20,7.7,"Acoustic gasket","seals speaker to the shell",""],
+      [-30,-30,3.2,"Mid-frame","holds the heavy parts",""]
     ]},
-   {name:"Main board",sub:"ESP32-C3, 2-layer, 88 × 96 mm",draw:function(g){
-      slab(g,[-44,-48,44,48],9,1.6,"#146B45",{top:"#18784E"});
+   {name:"Main board",sub:"ESP32-C3, Bluetooth LE only",draw:function(g){
+      slab(g,[-33,-58,33,58],9,1.6,"#146B45",{top:"#18784E"});
       var f=flat(g,10.6);
-      for(var u=-40;u<=40;u+=8)el("path",{d:"M"+u+" -46V46",stroke:"#1C8457","stroke-width":.35},f);
-      A.pads(f,KU,KV,GOLD);
-      A.rect(f,-17,-41,34,32,"none",1,{stroke:"#1C8457","stroke-width":.8});
-      A.rect(f,-40,6,6,14,"#0F5536",1);
-      A.circ(f,-38,-44,1.5,GOLD);A.circ(f,-34,-44,1.5,GOLD);
-      [-6,-2,2,6].forEach(function(u){A.circ(f,u+20,-12,1.1,GOLD);});
-      slab(g,[30,-47,43,-31],10.6,2.4,SILVER,{top:"#C9D0D3"});
-      var m=flat(g,13);A.rect(m,30,-47,13,4,"#1E6B48");el("path",{d:"M31 -45h2v-1.5h2v1.5h2v-1.5h2v1.5h2",stroke:GOLD,"stroke-width":.5,fill:"none"},m);A.text(m,36.5,-37,"C3",3.4,"#2C3634");
-      slab(g,[-4.5,44,4.5,49],10.6,3.2,"#AEB6BA");
-      slab(g,[10,36,15,41],10.6,1,CHIP);slab(g,[-15,36,-11,39],10.6,.9,CHIP);slab(g,[20,-30,24,-26],10.6,.9,CHIP);
-      slab(g,[-12,0,12,4],10.6,1.2,BEIGE);
-      slab(g,[34,-28,38,-24],10.6,1.4,WHITE);slab(g,[-26,-50,-22,-47],10.6,1.4,WHITE);slab(g,[22,-50,26,-47],10.6,1.4,WHITE);
-      slab(g,[-42,-47,-37,-42],10.6,1.6,"#2B2B2B");slab(g,[-38,30,-31,35],10.6,4,"#F2F2F0");
-      slab(g,[6,42,8,44],10.6,.7,CHIP);
+      for(var u=-28;u<=28;u+=8)el("path",{d:"M"+u+" -56V56",stroke:"#1C8457","stroke-width":.35},f);
+      KU.forEach(function(u){KV.forEach(function(v){A.circ(f,u,v,3.6,GOLD);A.circ(f,u,v,1.8,"#146B45");A.circ(f,u,v,.8,GOLD);});});
+      A.rect(f,-17,-50,34,38,"none",1,{stroke:"#1C8457","stroke-width":.8});
+      [-6,-2,2,6].forEach(function(u){A.circ(f,u-20,-5,1,GOLD);});
+      A.rect(f,22,-58,10,4,"#1E6B48");
+      slab(g,[20,-56,33,-40],10.6,2.4,SILVER,{top:"#C9D0D3"});
+      var m=flat(g,13);A.rect(m,20,-56,13,4,"#1E6B48");el("path",{d:"M21 -54h2v-1.4h2v1.4h2v-1.4h2v1.4h2",stroke:GOLD,"stroke-width":.5,fill:"none"},m);A.text(m,26.5,-46,"C3",3.4,"#2C3634");
+      slab(g,[-4.5,53,4.5,58],10.6,3.2,"#AEB6BA");
+      slab(g,[8,50,13,54],10.6,1,CHIP);slab(g,[-14,50,-10,53],10.6,.9,CHIP);slab(g,[22,-34,26,-30],10.6,.9,CHIP);
+      slab(g,[-10,-10,10,-6],10.6,1.2,BEIGE);
+      slab(g,[-30,-58,-26,-55],10.6,1.4,WHITE);slab(g,[-14,-57,-10,-54],10.6,1.4,WHITE);slab(g,[10,-57,14,-54],10.6,1.4,WHITE);
+      slab(g,[-31,-50,-27,-46],10.6,1.6,"#2B2B2B");slab(g,[-31,40,-25,46],10.6,4,"#F2F2F0");
+      slab(g,[-32,6,-28,18],10.6,.8,"#0F5536");
     },calls:[
-      [36.5,-37,13,"ESP32-C3-MINI-1","Wi-Fi off, Bluetooth LE 5, 4 MB flash","RISC-V chip with Bluetooth LE 5. Pre-certified module, so radio approval is simpler. Holds secure boot, flash encryption and an HMAC key in eFuse."],
-      [36.5,-46,13,"PCB antenna","keep copper away from this end","The module’s antenna sits at the board corner, outside the screen, for 10 m+ Bluetooth range."],
-      [0,46,13.8,"USB-C socket","charging + firmware updates","16-pin USB-C. Charges at up to 500 mA and also flashes firmware in the factory."],
-      [12.5,38.5,11.6,"Charger IC","TP4056-class, 500 mA","Charges the LiPo from any 5 V phone charger. Charges while you keep selling."],
-      [-13,37.5,11.5,"3.3 V regulator","ME6211, low quiescent current","Low standby current is what makes a week of battery possible."],
-      [22,-28,11.5,"Audio amplifier","NS4168, I2S class-D","Turns digital voice clips into sound for the speaker. Voice clips live in flash."],
-      [0,2,11.8,"E-paper connector","24-pin FPC, 0.5 mm","The screen’s ribbon cable clicks in here."],
-      [-11,25,10.6,"Key contacts ×16","gold interleaved pads","When a rubber key is pressed, its carbon pill shorts these pads. No separate keypad part to buy."],
-      [-37,13,10.6,"Key resistor ladder","16 keys read on 2 analog pins","Each key gives a different voltage, so 16 keys need only two chip pins."],
-      [36,-26,12,"Status LED","RGB, behind light pipe","Blue waiting, green paid, amber checking, red failed. Readable from across the stall."],
-      [-24,-48.5,12,"Night lamp LEDs ×2","light the screen after dark","E-paper has no backlight. Two white LEDs shine across the screen and keys for evening markets."],
-      [-39.5,-44.5,12.2,"Boot and reset buttons","reached through a pinhole","For factory flashing and a hard reset. Not reachable without a pin."],
-      [-34.5,32.5,14.6,"Battery socket","JST-PH","Matches the battery plug."],
-      [20,-12,10.6,"Test pads","pogo-pin factory test","The test jig touches these pads to check power, keys and radio before the box is closed."]
+      [26.5,-46,13,"ESP32-C3-MINI-1","Bluetooth LE 5 only, 4 MB flash","RISC-V chip, Bluetooth LE 5. Wi-Fi is never switched on in Mandi firmware. Pre-certified module. Secure boot, flash encryption and an eFuse HMAC key."],
+      [26.5,-55,13,"PCB antenna","top-right corner, clear of the screen","Corner placement keeps the antenna away from the e-paper and the battery for 10 m+ range."],
+      [0,55.5,13.8,"USB-C socket","charging + factory flashing",""],
+      [10.5,52,11.6,"Charger IC","TP4056-class, 500 mA","Charges from any 5 V phone charger while you keep selling."],
+      [-12,51.5,11.5,"3.3 V regulator","ME6211, tiny standby current","Low standby current is what makes a week of battery possible."],
+      [24,-32,11.5,"Audio amplifier","NS4168, I2S class-D","Voice clips are stored in flash."],
+      [0,-8,11.8,"E-paper connector","24-pin FPC",""],
+      [7.75,19.6,10.6,"Key contacts ×16","gold rings under each key","A carbon pill on the rubber key shorts each gold pad. This is the cheapest reliable key there is: no switches to buy."],
+      [-30,12,11.4,"Key resistor ladder","16 keys on 2 analog pins","Every key gives a different voltage, so 16 keys need only two chip pins."],
+      [-28,-56.5,12,"Status LED","RGB, feeds the light bar",""],
+      [0,-55.5,12,"Night lamp LEDs ×2","light the screen after dark","E-paper has no backlight, so two white LEDs shine down across it."],
+      [-29,-48,12.2,"Boot and reset","reached through a pinhole",""],
+      [-28,43,14.6,"Battery socket","JST-PH",""],
+      [-20,-5,10.6,"Test pads","pogo-pin factory test",""]
     ]},
    {name:"E-paper screen",sub:"1.54 in, 200 × 200, black on white",draw:function(g){
-      slab(g,[-18.6,-42,18.6,-8],13.4,1.2,"#D9DAD3",{top:"#E7E8E1"});
-      var f=flat(g,14.6);A.rect(f,-14,-39,28,28,"#ECECE4");A.qr(f,-10,-35,20,"#151515","#ECECE4");
-      A.rect(f,-6,-10,12,1.6,"#2B2B2B");
-      slab(g,[-7,-8,7,1],12.2,.4,"#D8A84A",{op:.95});
+      slab(g,[-18.6,-48,18.6,-14],12.4,1.2,"#D9DAD3",{top:"#E7E8E1"});
+      var f=flat(g,13.6);A.rect(f,-14,-45,28,28,"#E8E7DF");A.qr(f,-9.5,-43.5,19,"#151515","#E8E7DF");A.text(f,0,-20.5,"₹40",3.6,"#111");
+      A.rect(f,-6,-16,12,1.4,"#2B2B2B");
+      slab(g,[-6,-14,6,-6],11.2,.4,"#D8A84A",{op:.95});
     },calls:[
-      [0,-25,14.6,"Active area","27.6 mm square, 200 × 200 px","Enough pixels for a UPI QR with amount and reference at about 5 px per module. Scans from 10–25 cm (to test)."],
-      [-16,-40,14.6,"E-paper panel","reflective, readable in direct sun","Looks like printed paper. The brighter the sun, the easier it is to read, which is the opposite of phone screens."],
-      [0,-9.2,14.6,"Driver chip on glass","SSD1681","Controls the panel. Partial refresh (about 0.3 s) for typing, full refresh for each new QR."],
-      [0,-3,12.6,"Ribbon cable","folds down to the board","Bends under the screen into the 24-pin connector."],
-      [15,-12,14.6,"Image holds without power","shows ‘Closed’ when off","When the battery runs out the last image stays. The firmware writes a ‘Closed’ screen before sleeping, so an old QR is never left showing."]
+      [0,-34,13.6,"Active area","27.6 mm square, 200 × 200 px","QR at about 5 px per module. Scans from 10–25 cm (to test)."],
+      [-16,-46,13.6,"E-paper panel","readable in direct sun","Reflects light like paper, so the noon sun makes it clearer, not darker."],
+      [0,-15.3,13.6,"Driver on glass","SSD1681",""],
+      [0,-10,11.6,"Ribbon cable","folds down to the board",""],
+      [14,-20,13.6,"Holds an image unpowered","shows ‘Closed’ when off","The firmware draws a ‘Closed’ screen before sleeping so an old QR is never left up."]
     ]},
-   {name:"Rubber keypad",sub:"16 keys, silicone, light pipes",draw:function(g){
-      slab(g,[-44,6,44,52],13.2,1,"#3D4544");
+   {name:"Rubber keypad",sub:"16 round keys, one silicone sheet",draw:function(g){
+      slab(g,[-32,-2,32,56],11.2,1,"#2E2D2B");
       KV.forEach(function(v,ri){KU.forEach(function(u,ci){
-        var c=(ri===3&&ci===3)?"#23744A":(ri===0&&ci===3)?"#9C3A31":"#4A5352";
-        slab(g,[u-9,v-4.4,u+9,v+4.4],14.2,3.2,c,{top:shade(c,1.12)});
-        var f=flat(g,17.4);var L=legends[ri][ci];A.text(f,u,v,L==="🔊"?"VOL":L,L.length>1?3.6:5,"#F4F6F5");
-        if(L==="5")A.circ(f,u,v+3,.7,"#F4F6F5");
+        var c=(ri===3&&ci===3)?"#3E8E5A":(ri===0&&ci===3)?"#D9631B":"#CFCBC3";
+        slab(g,[u-R*.86,v-R*.86,u+R*.86,v+R*.86],12.2,3,c,{top:shade(c,1.06)});
+        var f=flat(g,15.2);A.circ(f,u,v,R*.8,shade(c,1.08));var L=leg[ri][ci];A.text(f,u,v,L,L.length>1?2.6:4.2,(c==="#CFCBC3")?"#262523":"#FFFFFF");
+        if(L==="5")A.circ(f,u,v+2.7,.55,"#262523");
       });});
-      slab(g,[34,-46,38,-42],13.2,4,"#DDEFF6",{op:.7});
-      slab(g,[-17,-47,17,-44],13.2,2.4,"#FFF6D6",{op:.75});
+      slab(g,[-12,-58,12,-55],11.2,2.4,"#FFF6D6",{op:.75});
+      slab(g,[-30,-58,-26,-55],11.2,4,"#DDEFF6",{op:.7});
     },calls:[
-      [33,47,17.4,"✓ Show QR","biggest, green, bottom right","The one key that matters most, where the right thumb rests. Pressing ✓ with no amount repeats the last amount after a second ✓."],
-      [33,14,17.4,"✕ Cancel","red, top right","Clears the amount or cancels a QR. Always works."],
-      [-11,25,17.4,"Tactile dot on 5","find keys without looking","Raised dot on the 5 key, like a phone keypad."],
-      [33,36,17.4,"123 key","number mode for basic phones","Shows your mobile number and amount in big digits for customers paying with UPI 123PAY."],
-      [-33,47,17.4,"VOL key","tap: repeat voice, hold: volume","Repeats the last ‘₹ received’ message for a customer who didn’t hear it."],
-      [-44,30,14.2,"Silicone sheet","one piece, sealed, 60 Shore A","A single rubber sheet seals the keypad against rain and dust. Carbon pills under each key."],
-      [36,-44,17.2,"Light pipe","carries the status LED","A clear plastic rod brings the LED colour to the front."],
-      [0,-45.5,15.6,"Lamp diffuser","spreads the night lamp","Spreads the night-lamp LEDs evenly across the screen."]
+      [23.25,48.8,15.2,"✓ Show QR","green, bottom right","Where the right thumb rests. With no amount typed, ✓ offers the last amount again."],
+      [23.25,5,15.2,"✕ Cancel","orange, top right","Calculator convention: clear is top right."],
+      [-7.75,19.6,15.2,"Tactile dot on 5","find keys without looking",""],
+      [23.25,34.2,15.2,"123 key","number mode for basic phones",""],
+      [-23.25,48.8,15.2,"VOL key","tap: repeat voice; hold: volume",""],
+      [-32,26,12.2,"Silicone sheet","one piece, 60 Shore A, sealed","One rubber sheet is the cheapest keypad to make at volume and seals out rain. Laser-etched legends don’t wear off."],
+      [-28,-56.5,15.2,"Light pipe","carries the status colour",""],
+      [0,-56.5,13.6,"Lamp diffuser","spreads the night lamp",""]
     ]},
    {name:"Window lens",sub:"0.8 mm PC, hard-coated",draw:function(g){
-      slab(g,[-20,-44,20,-6],16,.8,"#CFE6EE",{op:.32,stroke:"rgba(160,210,225,.8)"});
-      var f=flat(g,16.8);el("path",{d:"M-16 -12 L2 -42 L8 -42 L-10 -12 Z",fill:"rgba(255,255,255,.35)"},f);
+      slab(g,[-20,-50,20,-12],14.6,.8,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
+      var f=flat(g,15.4);el("path",{d:"M-16 -16 L2 -46 L8 -46 L-10 -16 Z",fill:"rgba(255,255,255,.35)"},f);
     },calls:[
-      [0,-25,16.8,"Window lens","polycarbonate, anti-scratch coat","Protects the e-paper. Hard coating survives coins and keys on the counter. Replaceable."],
-      [-18,-8,16.8,"Adhesive gasket","seals lens to shell","Double-sided waterproof tape around the edge."]
+      [0,-31,15.4,"Window lens","polycarbonate, anti-scratch",""],
+      [-18,-14,15.4,"Waterproof tape","seals lens to shell",""]
     ]},
-   {name:"Front shell",sub:"marigold ABS, printed legends",draw:function(g){
-      var z0=17,h=3,z=20;slab(g,[-48,-52,48,52],z0,h,"#E5A000",{noTop:true});
-      var holes=[[-17,-41,17,-9]];KV.forEach(function(v){KU.forEach(function(u){holes.push([u-9.6,v-5,u+9.6,v+5]);});});
-      var f=flat(g,z);el("path",{d:holePath([-48,-52,48,52],holes),"fill-rule":"evenodd",fill:"#EDB22A",stroke:"rgba(0,0,0,.25)","stroke-width":.6,"vector-effect":"non-scaling-stroke"},f);
-      A.circ(f,36,-44,2.2,"#26302E");A.text(f,0,3,"SEALBOX MANDI",3.2,"#7A5400");A.circ(f,-40,-44,.9,"#7A5400");
-      A.rect(f,-17,-47,34,2.6,"#26302E",1);
+   {name:"Front shell",sub:"graphite, light bar, 16 key holes",draw:function(g){
+      var holes=[[-17.4,-48.4,17.4,-13.6]];KV.forEach(function(v){KU.forEach(function(u){holes.push([u-6.6,v-6.6,u+6.6,v+6.6]);});});
+      frontShell(g,fp,15.6,3.4,holes,function(f){A.rect(f,-12,-57.2,24,1.4,"#E5A000",.7);A.text(f,0,-5.4,"sealbox",2.8,"#77736C");A.rect(f,23,-57,6,1.2,"#1A1918",.6);});
     },calls:[
-      [-40,0,20,"Front shell","marigold ABS + PC, 2.2 mm","Snaps and screws onto the rear shell over the gasket."],
-      [0,-25,20,"Screen window","32 × 32 mm","Slightly larger than the active area so nothing is cut off at an angle."],
-      [0,3,20,"Model name","moulded, not printed","Moulded text doesn’t wear off."],
-      [36,-44,20,"LED window","status colour","The light-pipe end. Visible from the customer’s side too."],
-      [-40,-44,20,"Reset pinhole","for a paper clip","Hard reset without opening the box."],
-      [0,-46,20,"Night lamp slot","shines down on the screen","The lamp sits above the screen like a porch light."]
+      [-30,-25,19,"Front shell","graphite PC + ABS",""],
+      [0,-57,19,"Light bar","marigold at rest; blue, green, amber, red for payments","The one place Mandi’s marigold colour appears."],
+      [0,-31,19,"Screen window","35 × 35 mm",""],
+      [0,-5.4,19,"Wordmark","debossed, not printed",""],
+      [26,-56.4,19,"Reset pinhole","for a paper clip",""]
     ]}
   ]};
 })();
 
-/* DUKAAN: 120 x 150 x 26 mm */
+/* DUKAAN: 78 x 134 x 22 mm, Bluetooth + Wi-Fi, 3.5" touch */
 (function(){
-  var KU=[-40,-13.3,13.3,40], KV=[-2,14,30,46,62];
-  var leg=[["F1","F2","F3","F4"],["1","2","3","✕"],["4","5","6","⌫"],["7","8","9","."],["00","0","VOL","✓"]];
-  MODELS.dukaan={name:"Dukaan",fp:[-60,-75,60,75],gap:34,lift:60,dims:"120 × 150 × 26 mm",
+  var fp=[-39,-67,39,67];
+  MODELS.dukaan={name:"Dukaan",fp:fp,gap:32,lift:52,dims:"78 × 134 × 22 mm",
   layers:[
-   {name:"Rear shell",sub:"warm-white ABS, stand and wall mount",draw:function(g){
-      slab(g,[-60,-75,60,75],0,18,"#E2E7E5",{top:"#EDF1EF"});
-      var f=flat(g,18);A.rect(f,-57,-72,114,144,"#C9D1CE",6);
-      [[-52,-67],[52,-67],[-52,67],[52,67],[0,-67],[0,67]].forEach(function(p){A.circ(f,p[0],p[1],3.4,"#F2F5F4");A.circ(f,p[0],p[1],1.2,"#6E7B78");});
-      A.rect(f,-30,-10,60,4,"#B9C3C0",2);A.rect(f,-12,40,24,22,"#BAC3C0",3);
-      for(var i=0;i<6;i++)A.rect(f,22+i*4,20,1.6,14,"#8E9996",.8);
-      var p=[P(-6,75,6),P(6,75,6),P(6,75,9.4),P(-6,75,9.4)];el("polygon",{points:pts(p),fill:"#2A2A2A"},g);
-      [[-34,-22],[-16,-4]].forEach(function(r){el("polygon",{points:pts([P(60,r[0],10),P(60,r[1],10),P(60,r[1],13),P(60,r[0],13)]),fill:"#A7B1AE"},g);});
+   {name:"Rear shell",sub:"graphite, stand, wall keyholes",draw:function(g){
+      var f=shellTray(g,fp,15,3,[[-33,-61],[33,-61],[-33,61],[33,61]]);
+      A.rect(f,-14,24,28,22,"#2A2926",3);A.rect(f,-20,-30,40,3,"#2A2926",1.5);
+      sideCut(g,{f:"front",v:67},-4.5,4.5,5,8.2);
+      sideCut(g,{f:"right",u:39},-37,-29,8,11,"#141413");sideCut(g,{f:"right",u:39},-27,-19,8,11,"#141413");
     },calls:[
-      [-40,0,18,"Rear shell","ABS + PC, 2.4 mm","Warm white so it looks clean on a shop counter. Textured finish hides scratches."],
-      [0,51,18,"Fold-out stand","tilts the box 20° to the customer","Folds flat for wall mounting."],
-      [0,-8,18,"Wall-mount keyholes","two screws, 60 mm apart","Hang it beside the billing counter."],
-      [32,27,18,"Speaker grille","rear, with mesh",""],
-      [0,75,7.7,"USB-C (data)","charging + billing PC link","Also carries data: billing software on a PC sends the amount over USB."],
-      [60,-13,11.5,"Volume buttons","side, + and −","Physical volume, so nobody hunts through menus during a rush."],
-      [52,67,18,"Screw bosses ×6","M2.5, tamper seal",""]
+      [-26,0,15,"Rear shell","graphite PC + ABS, 2.2 mm",""],
+      [0,35,15,"Fold-out stand","tilts the screen 20° to the customer",""],
+      [0,-28.5,15,"Wall keyholes","two screws, 40 mm apart",""],
+      [0,67,6.6,"USB-C","charging + billing PC link","Carries data too: billing software sends the amount over USB."],
+      [39,-28,9.5,"Volume buttons","side, + and −",""],
+      [33,61,15,"Screw bosses ×4","M2, tamper seal",""]
     ]},
-   {name:"Power and sound",sub:"18650 cell, 2 W speaker",draw:function(g){
-      slab(g,[-56,-71,56,71],2,1.2,"#5B6664");
-      slab(g,[-44,18,26,40],3.2,4,"#2B3133");slab(g,[-41,20,23,38],5.2,14,"#2F6FB5",{top:"#3A84D1"});
-      var f=flat(g,19.2);A.text(f,-9,29,"18650  2600 mAh",4.4,"#EAF2FF");
-      slab(g,[30,18,54,42],3.2,8,"#2A2F33",{top:"#33393D"});
-      var s=flat(g,11.2);[11,8,5,2.4].forEach(function(r,k){A.circ(s,42,30,r,k%2?"#444B50":"#1D2124");});
-      slab(g,[-50,-60,-30,-46],3.2,1.4,"#1C7A47");
+   {name:"Battery and speaker",sub:"3,000 mAh LiPo, 28 mm speaker",draw:function(g){
+      slab(g,[-36,-64,36,64],2,1.2,"#4A4844");
+      slab(g,[-20,-50,20,10],3.2,10,"#B7BEC2",{top:"#C9CFD2"});
+      var f=flat(g,13.2);A.text(f,0,-22,"3000 mAh",5,"#3B4644");A.text(f,0,-15,"3.7 V LiPo",3.6,"#55615F","middle",600);
+      slab(g,[20,-10,26,-2],3.2,1.4,"#1C7A47");
+      slab(g,[-14,40,14,62],3.2,5,"#2A2F33",{top:"#33393D"});
+      var s=flat(g,8.2);[10,7.5,5,2.4].forEach(function(r,k){A.circ(s,0,51,r,k%2?"#444B50":"#1D2124");});
     },calls:[
-      [-9,29,19.2,"18650 Li-ion cell","2,600 mAh, replaceable","About three shop days per charge (target). Standard cell, replaceable at a service point."],
-      [-44,40,7.2,"Cell holder","spring contacts, polarity marked",""],
-      [42,30,11.2,"Speaker","36 mm, 2 W","Clear voice over a crowded shop."],
-      [30,42,11.2,"Sealed speaker box","louder, less rattle",""],
-      [-40,-53,4.6,"Protection board","over-charge, short, heat","IS 16046-2 battery safety."],
-      [-50,10,3.2,"Mid-frame","steel-insert chassis","Stiffens the large box so the keys feel solid."]
+      [0,-22,13.2,"LiPo cell","3,000 mAh, 104060","About two shop days with the screen dimming between sales (target). A pouch cell fits a 22 mm body; an 18650 would not."],
+      [23,-6,4.6,"Protection board","IS 16046-2 battery safety",""],
+      [0,51,8.2,"Speaker","28 mm, 2 W, sealed box",""],
+      [-34,20,3.2,"Mid-frame","steel insert stiffens the body",""]
     ]},
-   {name:"Main board",sub:"ESP32-S3, 2-layer, 112 × 142 mm",draw:function(g){
-      slab(g,[-56,-71,56,71],12,1.6,"#146B45",{top:"#18784E"});
-      var f=flat(g,13.6);
-      KV.forEach(function(v){KU.forEach(function(u){A.circ(f,u,v,3.6,GOLD);A.circ(f,u,v,1.8,"#146B45");});});
-      for(var i=0;i<6;i++)A.rect(f,-30+i*12,-70,4,2,"#EEF0EF");
-      A.rect(f,40,-30,10,1,"#1C8457");
-      slab(g,[-54,-70,-36,-44],13.6,3,SILVER,{top:"#C9D0D3"});
-      var m=flat(g,16.6);A.rect(m,-54,-70,18,6,"#1E6B48");A.text(m,-45,-55,"S3",4,"#2C3634");
-      slab(g,[-5,68,5,72],13.6,3.2,"#AEB6BA");
-      slab(g,[20,-50,28,-42],13.6,1,CHIP);slab(g,[30,-52,38,-44],13.6,3,"#3B3B3B");
-      slab(g,[-30,-46,-24,-40],13.6,1,CHIP);slab(g,[-12,-16,12,-12],13.6,1.2,BEIGE);
-      slab(g,[52,-34,56,-28],13.6,2,"#2B2B2B");slab(g,[52,-20,56,-14],13.6,2,"#2B2B2B");
-      slab(g,[-54,50,-48,56],13.6,1.6,"#2B2B2B");slab(g,[44,60,52,66],13.6,3.6,"#F2F2F0");slab(g,[-50,60,-42,66],13.6,3.6,"#F2F2F0");
+   {name:"Main board",sub:"ESP32-S3, Bluetooth LE + Wi-Fi",draw:function(g){
+      slab(g,[-36,-64,36,64],13,1.6,"#146B45",{top:"#18784E"});
+      var f=flat(g,14.6);
+      for(var i=0;i<6;i++)A.rect(f,-15+i*6,-64,3,1.8,"#EEF0EF");
+      slab(g,[-35,-64,-17,-38.5],14.6,3,SILVER,{top:"#C9D0D3"});
+      var m=flat(g,17.6);A.rect(m,-35,-64,18,6,"#1E6B48");A.text(m,-26,-49,"S3",4,"#2C3634");
+      slab(g,[-5,60,5,64],14.6,3.2,"#AEB6BA");
+      slab(g,[14,-50,22,-42],14.6,1,CHIP);slab(g,[24,-50,30,-44],14.6,1,CHIP);
+      slab(g,[-14,22,14,27],14.6,1.2,BEIGE);slab(g,[18,22,28,26],14.6,1.2,BEIGE);
+      slab(g,[-21,33,-15,39],14.6,2,"#2B2B2B");slab(g,[10,33,16,39],14.6,2,"#2B2B2B");
+      slab(g,[33,-37,36,-31],14.6,2,"#2B2B2B");slab(g,[33,-27,36,-21],14.6,2,"#2B2B2B");
+      slab(g,[24,-6,30,0],14.6,3.6,"#F2F2F0");slab(g,[-30,50,-24,56],14.6,3.6,"#F2F2F0");slab(g,[-6,44,6,50],14.6,1,CHIP);
     },calls:[
-      [-45,-55,16.6,"ESP32-S3-WROOM-1","8 MB flash, 2 MB PSRAM","Dual core, Bluetooth LE 5. Drives the colour screen, voice, printer link and USB at once."],
-      [-45,-68,16.6,"Antenna end","top-left corner, clear of metal",""],
-      [24,-46,14.6,"Power IC","IP5306: charge + 5 V boost","Charges the 18650 and powers the box from the same chip."],
-      [34,-48,16.6,"Inductor","for the boost converter",""],
-      [-27,-43,14.6,"Audio amplifier","NS4168, I2S",""],
-      [0,-14,14.8,"Display connector","18-pin FPC",""],
-      [-40,30,13.6,"Key contacts ×20","5 × 4 matrix","Key matrix read by 9 pins."],
-      [0,-69,13.6,"Light bar LEDs ×6","WS2812, top edge","A strip of colour across the top: blue, green, amber, red."],
-      [54,-24,15.6,"Side switches ×2","volume + and −",""],
-      [0,70,16.8,"USB-C","USB 2.0 data + charge","Appears as a serial device to billing software (open protocol)."],
-      [-51,53,15.2,"Boot and reset","pinhole access",""],
-      [48,63,17.2,"Speaker socket","JST-PH",""],
-      [-46,63,17.2,"Battery socket","JST-PH",""],
-      [40,-29.5,13.6,"Printer link","Bluetooth Classic SPP","Pairs with standard 58 mm ESC/POS Bluetooth printers for receipts and day-close slips."]
+      [-26,-49,17.6,"ESP32-S3-WROOM-1","Wi-Fi + Bluetooth LE 5, 8 MB flash","Wi-Fi confirms payments straight from the shop’s network. Bluetooth links the owner and staff phones and the printer."],
+      [-26,-62,17.6,"Antenna end","above the screen, clear of metal",""],
+      [18,-46,15.6,"Charger IC","1 A, from USB-C",""],
+      [27,-47,15.6,"3.3 V regulator","",""],
+      [0,-46,14.6,"Light bar LEDs ×6","WS2812, top edge",""],
+      [0,24.5,15.8,"Display connector","SPI, ST7796",""],
+      [23,24,15.8,"Touch connector","I2C, FT6336U",""],
+      [-18,36,16.6,"✕ key switch","sealed tactile switch",""],
+      [13,36,16.6,"✓ key switch","sealed tactile switch",""],
+      [34.5,-29,16.6,"Side switches","volume + and −",""],
+      [0,47,15.6,"Audio amplifier","NS4168",""],
+      [0,62,17.8,"USB-C","USB serial to billing PC",""],
+      [27,-3,18.2,"Battery socket","",""],
+      [-27,53,18.2,"Speaker socket","",""]
     ]},
-   {name:"Colour screen",sub:"3.2 in IPS, 320 × 240, white UI",draw:function(g){
-      slab(g,[-38,-70,38,-12],15.6,3,"#2C3436",{top:"#E9EDEC"});
-      var f=flat(g,18.6);A.rect(f,-32.5,-66,65,49,"#FFFFFF");A.qr(f,-28,-62,30,"#111","#fff");
-      A.text(f,16,-52,"₹240",8,"#14201E");A.text(f,16,-42,"Bill #1042",3.6,"#55625F","middle",600);
-      A.rect(f,-28,-27,57,7,"#E4F2F8",1.5);A.text(f,0,-23.5,"Waiting for payment",3.6,"#0B5A72");
-      slab(g,[-7,-12,7,-6],14.2,.4,"#D8A84A");
+   {name:"Touch screen",sub:"3.5 in IPS, 320 × 480, portrait",draw:function(g){
+      slab(g,[-27,-58,27,21],16,2.8,"#1E2426",{top:"#F4F6F5"});
+      var f=flat(g,18.8);A.rect(f,-24.5,-55,49,73.5,"#FFFFFF");A.text(f,-21,-51.5,"Sharma General Store",2.4,"#55625F","start",600);
+      A.qr(f,-17,-47,34,"#111","#fff");A.text(f,0,-6,"₹240.00",6,"#14201E");A.text(f,0,0,"Bill #1042",2.6,"#55625F","middle",600);
+      A.rect(f,-21,8,42,6,"#E4F2F8",1.5);A.text(f,0,11,"Waiting for payment",2.8,"#0B5A72");
+      slab(g,[-8,21,8,27],14.6,.4,"#D8A84A");
     },calls:[
-      [16,-52,18.6,"IPS panel","3.2 in, 320 × 240, ST7789","Wide viewing angle so the customer can scan from the side."],
-      [-13,-47,18.6,"White UI","black on white, big digits","Looks like a paper bill. Colour only for status banners."],
-      [0,-23.5,18.6,"Status banner","colour + words + icon","Never relies on colour alone."],
-      [-38,-40,17,"LED backlight","400 nits, auto-dim",""],
-      [0,-9,14.6,"Ribbon cable","18-pin",""]
+      [0,-30,18.8,"IPS panel","3.5 in, 320 × 480, 450 nits","Portrait suits a big QR above the amount. Wide viewing angle for customers scanning from the side."],
+      [0,-6,18.8,"White interface","black digits, colour only for state",""],
+      [0,11,18.8,"Status line","colour + words + icon",""],
+      [-27,0,17.4,"LED backlight","auto-dims between sales",""],
+      [0,24,15,"Display FPC","",""]
     ]},
-   {name:"Keypad",sub:"20 keys, double-shot legends",draw:function(g){
-      slab(g,[-56,-10,56,70],16,1,"#C9D1CE");
-      KV.forEach(function(v,ri){KU.forEach(function(u,ci){
-        var c=ri===0?"#0B6E83":(ri===4&&ci===3)?"#23744A":(ri===1&&ci===3)?"#A63E34":"#F4F6F5";
-        slab(g,[u-11,v-6,u+11,v+6],17,3,c,{top:shade(c,1.06)});
-        var f=flat(g,20);A.text(f,u,v,leg[ri][ci],leg[ri][ci].length>1?4.2:5.6,(ri===0||(ri===4&&ci===3)||(ri===1&&ci===3))?"#FFFFFF":"#14201E");
-      });});
-      slab(g,[-30,-73,30,-70],16,2,"#DDEFF6",{op:.7});
+   {name:"Touch glass",sub:"1.1 mm glass with touch sensor",draw:function(g){
+      slab(g,[-29,-60,29,23],18.8,1.1,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
+      var f=flat(g,19.9);for(var u=-26;u<=26;u+=6)el("path",{d:"M"+u+" -58V21",stroke:"rgba(170,230,245,.35)","stroke-width":.3},f);
+      el("path",{d:"M-24 18 L4 -56 L12 -56 L-16 18 Z",fill:"rgba(255,255,255,.3)"},f);
+      slab(g,[-6,23,6,28],18.2,.4,"#D8A84A");
     },calls:[
-      [-40,-2,20,"F1 Bill number","next bill, or type one","The bill number goes inside every payment for automatic matching."],
-      [-13.3,-2,20,"F2 Khata","tag a payment to a credit customer","Udhaar customers pay off their balance and the khata updates."],
-      [13.3,-2,20,"F3 123 mode","for basic-phone customers",""],
-      [40,-2,20,"F4 Print","receipt or day close",""],
-      [40,62,20,"✓ Confirm","green, largest throw",""],
-      [40,14,20,"✕ Cancel","red",""],
-      [-13.3,46,20,"Double-shot keys","legends never wear off","Two plastics moulded together, so the number is part of the key, not paint."],
-      [0,-71.5,18,"Light bar diffuser","frosted strip",""]
+      [0,-20,19.9,"Capacitive touch glass","FT6336U, wet-finger mode","Keys on screen are 15 mm wide. Works with damp fingers; ✕ and ✓ are also physical for wet hands."],
+      [0,-58,19.9,"Anti-glare etch","",""],
+      [0,25.5,18.6,"Touch FPC","6-pin I2C",""]
     ]},
-   {name:"Cover glass",sub:"1.1 mm toughened, anti-glare",draw:function(g){
-      slab(g,[-42,-73,42,-9],20.5,1.1,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
-      var f=flat(g,21.6);el("path",{d:"M-36 -14 L-6 -70 L4 -70 L-26 -14 Z",fill:"rgba(255,255,255,.35)"},f);
+   {name:"Keys and light pipe",sub:"two silicone keys, light bar diffuser",draw:function(g){
+      slab(g,[-29,30,-7,43],16.6,3,"#D9631B",{top:"#E2722D"});slab(g,[-3,30,29,43],16.6,3,"#3E8E5A",{top:"#4A9C66"});
+      var f=flat(g,19.6);A.text(f,-18,36.5,"✕",5,"#fff");A.text(f,13,36.5,"✓",5,"#fff");
+      slab(g,[-12,-63.5,12,-62],17,2,"#DDEFF6",{op:.7});
     },calls:[
-      [0,-40,21.6,"Toughened glass","1.1 mm, anti-glare etched",""],
-      [-40,-12,21.6,"Waterproof tape","frames the glass",""]
+      [-18,36.5,19.6,"✕ Cancel","physical, orange",""],
+      [13,36.5,19.6,"✓ Confirm","physical, green, the widest key","The most important action always works, even with wet hands."],
+      [0,-62.7,19,"Light bar diffuser","peacock blue at rest",""]
     ]},
-   {name:"Front shell",sub:"warm-white ABS",draw:function(g){
-      var z0=21.6,h=3.4,z=25;slab(g,[-60,-75,60,75],z0,h,"#E2E7E5",{noTop:true});
-      var holes=[[-35,-68,35,-14]];KV.forEach(function(v){KU.forEach(function(u){holes.push([u-11.6,v-6.6,u+11.6,v+6.6]);});});
-      var f=flat(g,z);el("path",{d:holePath([-60,-75,60,75],holes),"fill-rule":"evenodd",fill:"#F2F5F4",stroke:"rgba(0,0,0,.2)","stroke-width":.6,"vector-effect":"non-scaling-stroke"},f);
-      A.rect(f,-30,-73,60,2.4,"#B9C3C0",1);A.text(f,0,72,"SEALBOX DUKAAN",3.2,"#8E9996");
+   {name:"Front shell",sub:"graphite, window, two key holes",draw:function(g){
+      frontShell(g,fp,19.9,2.1,[[-26,-57,26,20.5],[-29.6,29.4,-6.4,43.6],[-3.6,29.4,29.6,43.6]],function(f){A.rect(f,-12,-63.4,24,1.3,"#0B6E83",.6);A.text(f,0,54,"sealbox",2.8,"#77736C");for(var i=0;i<5;i++)A.rect(f,-8+i*3.6,59.5,1.4,3.2,"#1A1918",.7);});
     },calls:[
-      [-50,0,25,"Front shell","snaps over gasket",""],
-      [0,-72,25,"Light bar window","visible from the queue",""],
-      [0,72,25,"Model name","moulded",""]
+      [-33,-20,22,"Front shell","graphite PC + ABS",""],
+      [0,-62.7,22,"Light bar","peacock blue at rest",""],
+      [0,61,22,"Speaker slots","front-firing",""],
+      [0,54,22,"Wordmark","debossed",""]
     ]}
   ]};
 })();
 
-/* PRO: 140 x 170 x 30 mm */
+/* PRO: 116 x 160 x 26 mm, Wi-Fi only, 4" touch */
 (function(){
-  MODELS.pro={name:"Pro",fp:[-70,-85,70,85],gap:38,lift:70,dims:"140 × 170 × 30 mm",
+  var fp=[-58,-80,58,80];
+  MODELS.pro={name:"Pro",fp:fp,gap:36,lift:62,dims:"116 × 160 × 26 mm",
   layers:[
-   {name:"Rear shell",sub:"graphite PC + ABS, VESA, lock slot",draw:function(g){
-      slab(g,[-70,-85,70,85],0,22,"#2C3234",{top:"#363D40"});
-      var f=flat(g,22);A.rect(f,-67,-82,134,164,"#1C2123",6);
-      [[-37.5,-37.5],[37.5,-37.5],[-37.5,37.5],[37.5,37.5]].forEach(function(p){A.circ(f,p[0],p[1],2.8,"#5A6466");});
-      [[-62,-77],[62,-77],[-62,77],[62,77]].forEach(function(p){A.circ(f,p[0],p[1],3.4,"#454D50");A.circ(f,p[0],p[1],1.2,"#111");});
-      for(var i=0;i<5;i++)A.circ(f,-20+i*10,72,2,"#C9A54A");
-      A.rect(f,-14,-10,28,16,"#262C2E",2);
-      var rj=[P(-24,85,6),P(-8,85,6),P(-8,85,18),P(-24,85,18)];el("polygon",{points:pts(rj),fill:"#111"},g);
-      var u=[P(4,85,9),P(14,85,9),P(14,85,12.4),P(4,85,12.4)];el("polygon",{points:pts(u),fill:"#111"},g);
-      var k=[P(70,40,10),P(70,46,10),P(70,46,13),P(70,40,13)];el("polygon",{points:pts(k),fill:"#0A0C0D"},g);
+   {name:"Rear shell",sub:"graphite, VESA 75, lock slot, dock pins",draw:function(g){
+      var f=shellTray(g,fp,19,3,[[-51,-73],[51,-73],[-51,73],[51,73]]);
+      [[-37.5,-37.5],[37.5,-37.5],[-37.5,37.5],[37.5,37.5]].forEach(function(p){A.circ(f,p[0],p[1],2.6,"#55524D");});
+      for(var i=0;i<5;i++)A.circ(f,-16+i*8,70,1.8,GOLD);
+      A.rect(f,-12,-8,24,14,"#2A2926",2);
+      sideCut(g,{f:"front",v:80},-5,5,7,10.4);
+      sideCut(g,{f:"right",u:58},30,36,9,12);
     },calls:[
-      [-50,0,22,"Rear shell","PC + ABS, 2.6 mm, graphite",""],
-      [37.5,37.5,22,"VESA 75 mount","fits standard POS arms","Mounts on the same arms used for card machines and customer displays."],
-      [70,43,11.5,"Lock slot","cable lock against theft",""],
-      [-16,85,12,"Ethernet port","RJ45, store network","Confirms payments over the store network, no phone needed."],
-      [9,85,10.7,"USB-C","power + POS link",""],
-      [0,72,22,"Dock pogo pins ×5","charge and data from the dock","Drops into the optional printer dock without any cable."],
-      [0,-2,22,"Tamper switch boss","opening wipes keys","A switch presses here when the case is closed. Opening the case erases the pairing keys."]
+      [-40,0,19,"Rear shell","PC + ABS, 2.6 mm",""],
+      [37.5,37.5,19,"VESA 75 mount","fits standard POS arms",""],
+      [58,33,10.5,"Lock slot","cable lock against theft",""],
+      [0,80,8.7,"USB-C","power + POS link",""],
+      [0,70,19,"Dock pins ×5","charge and data from the dock",""],
+      [0,-1,19,"Tamper switch boss","opening wipes the keys",""],
+      [-30,40,19,"No network port","Pro is Wi-Fi only","No Ethernet socket: one less part to fail and to seal."]
     ]},
-   {name:"Power and sound",sub:"2 × 18650, fuel gauge, 3 W speaker",draw:function(g){
-      slab(g,[-66,-81,66,81],2,1.2,"#4A5354");
-      slab(g,[-56,20,14,38],3.2,16,"#2F6FB5",{top:"#3A84D1"});slab(g,[-56,42,14,60],3.2,16,"#2F6FB5",{top:"#3A84D1"});
-      var f=flat(g,19.2);A.text(f,-21,29,"18650  2600 mAh",4.4,"#EAF2FF");A.text(f,-21,51,"18650  2600 mAh",4.4,"#EAF2FF");
-      slab(g,[24,24,56,56],3.2,9,"#2A2F33",{top:"#33393D"});
-      var s=flat(g,12.2);[14,10,6,3].forEach(function(r,k){A.circ(s,40,40,r,k%2?"#444B50":"#1D2124");});
-      slab(g,[-58,-70,-30,-52],3.2,1.6,"#1C7A47");
+   {name:"Battery and speaker",sub:"2 × 18650, fuel gauge, 36 mm speaker",draw:function(g){
+      slab(g,[-55,-77,55,77],2,1.2,"#4A4844");
+      slab(g,[-33,34,32,52],3.2,16,"#2F6FB5",{top:"#3A84D1"});slab(g,[-33,55,32,73],3.2,16,"#2F6FB5",{top:"#3A84D1"});
+      var f=flat(g,19.2);A.text(f,0,43,"18650  2600 mAh",4.4,"#EAF2FF");A.text(f,0,64,"18650  2600 mAh",4.4,"#EAF2FF");
+      slab(g,[10,-62,46,-26],3.2,8,"#2A2F33",{top:"#33393D"});
+      var s=flat(g,11.2);[14,10,6,3].forEach(function(r,k){A.circ(s,28,-44,r,k%2?"#444B50":"#1D2124");});
+      slab(g,[-50,-60,-24,-44],3.2,1.6,"#1C7A47");
     },calls:[
-      [-21,29,19.2,"2 × 18650 cells","5,200 mAh, 2S1P? no: 1S2P","Two cells in parallel: a full day off the dock even with the screen bright (target)."],
-      [-44,-61,4.8,"BMS + fuel gauge","MAX17048, exact % shown","Shows true battery percentage and warns the manager before it runs out."],
-      [40,40,12.2,"Speaker","40 mm, 3 W",""],
-      [-60,0,3.2,"Chassis","aluminium-reinforced",""]
+      [0,43,19.2,"2 × 18650 cells","5,200 mAh, in parallel","A full day off the dock (target)."],
+      [-37,-52,4.8,"BMS + fuel gauge","MAX17048, true %",""],
+      [28,-44,11.2,"Speaker","36 mm, 3 W",""],
+      [-50,10,3.2,"Chassis","aluminium-reinforced",""]
     ]},
-   {name:"Main board",sub:"ESP32-S3 + Ethernet, 4-layer, black",draw:function(g){
-      slab(g,[-66,-81,66,81],18,1.6,"#1C2326",{top:"#22292C"});
-      var f=flat(g,19.6);
-      for(var i=0;i<8;i++)A.rect(f,-42+i*12,-80,4,2,"#EEF0EF");
-      for(var x=-60;x<=60;x+=10)el("path",{d:"M"+x+" -76V76",stroke:"#2B3437","stroke-width":.35},f);
-      slab(g,[-64,-80,-46,-54],19.6,3,SILVER,{top:"#C9D0D3"});
-      var m=flat(g,22.6);A.rect(m,-64,-80,18,6,"#1E6B48");A.text(m,-55,-65,"S3",4,"#2C3634");
-      slab(g,[-26,62,-6,80],19.6,12,"#C7CCCF",{top:"#D6DADC"});
-      slab(g,[-24,40,-12,52],19.6,1.2,CHIP);slab(g,[-8,44,-4,48],19.6,1,"#B9C1C5");
-      slab(g,[4,74,14,80],19.6,3.2,"#AEB6BA");
-      slab(g,[20,-60,30,-50],19.6,1,CHIP);slab(g,[34,-62,44,-52],19.6,3,"#3B3B3B");
-      slab(g,[-20,-30,20,-25],19.6,1.4,BEIGE);slab(g,[30,-30,42,-26],19.6,1.4,BEIGE);
-      slab(g,[40,40,50,50],19.6,1,CHIP);
-      var c=flat(g,19.6);A.rect(c,22,58,30,18,"none",3,{stroke:GOLD,"stroke-width":1});A.rect(c,25,61,24,12,"none",2,{stroke:GOLD,"stroke-width":.8});
-      slab(g,[34,64,40,70],19.6,.8,CHIP);
-      slab(g,[-6,-6,6,6],19.6,3,"#2B2B2B");
-      slab(g,[48,-40,54,-34],19.6,1,CHIP);
+   {name:"Main board",sub:"ESP32-S3, Wi-Fi only, 4-layer",draw:function(g){
+      slab(g,[-55,-77,55,77],19,1.6,"#1C2326",{top:"#22292C"});
+      var f=flat(g,20.6);
+      for(var i=0;i<8;i++)A.rect(f,-21+i*6,-77,3,1.8,"#EEF0EF");
+      for(var x=-50;x<=50;x+=10)el("path",{d:"M"+x+" -74V74",stroke:"#2B3437","stroke-width":.35},f);
+      slab(g,[-54,-77,-36,-51],20.6,3,SILVER,{top:"#C9D0D3"});
+      var m=flat(g,23.6);A.rect(m,-54,-77,18,6,"#1E6B48");A.text(m,-45,-62,"S3",4,"#2C3634");
+      slab(g,[-5,73,5,77],20.6,3.2,"#AEB6BA");
+      slab(g,[20,-60,28,-52],20.6,1,CHIP);slab(g,[32,-62,40,-54],20.6,2.6,"#3B3B3B");
+      slab(g,[-20,8,20,13],20.6,1.4,BEIGE);slab(g,[26,8,36,12],20.6,1.4,BEIGE);
+      slab(g,[30,20,36,26],20.6,.8,CHIP);slab(g,[-40,30,-32,36],20.6,1,CHIP);slab(g,[-6,-6,6,6],20.6,3,"#2B2B2B");
+      [-32,0,32].forEach(function(u){slab(g,[u-3,48,u+3,54],20.6,2,"#2B2B2B");});
+      slab(g,[44,-30,50,-24],20.6,1,CHIP);
     },calls:[
-      [-55,-65,22.6,"ESP32-S3-WROOM-1","16 MB flash, 8 MB PSRAM","Runs the 480 × 480 touch UI, Ethernet, Bluetooth and the local API."],
-      [-18,46,20.8,"Ethernet controller","W5500, hardware TCP/IP",""],
-      [-16,71,31.6,"RJ45 MagJack","with built-in magnetics",""],
-      [-6,46,20.6,"25 MHz crystal","for Ethernet",""],
-      [9,77,22.8,"USB-C","power + USB device",""],
-      [25,-55,20.6,"Power-path charger","runs from dock while charging",""],
-      [-55,-77,22.6,"Antenna","clear corner",""],
-      [0,-27.5,21,"Display connector","40-pin RGB FPC",""],
-      [36,-28,21,"Touch connector","6-pin, I2C",""],
-      [37,67,20.4,"NFC tag chip","NT3H2111, writes the UPI link","An NFC chip the processor rewrites for every sale. A customer taps an Android phone and their UPI app opens with the amount filled in (to test across apps)."],
-      [45,45,20.6,"Audio amplifier","NS4168",""],
-      [0,0,22.6,"Tamper switch","wipes keys on opening",""],
-      [0,-79,19.6,"Light bar LEDs ×8","WS2812",""],
-      [51,-37,20.6,"Fuel-gauge link","I2C",""]
+      [-45,-62,23.6,"ESP32-S3-WROOM-1","Wi-Fi 2.4 GHz, 16 MB flash, 8 MB PSRAM","Wi-Fi only: Pro talks to the payment partner and the POS over the store network. The chip’s Bluetooth radio is switched off in firmware."],
+      [-45,-75,23.6,"Antenna","top-left corner, above the glass edge",""],
+      [24,-56,21.6,"Power-path charger","runs from dock while charging",""],
+      [36,-58,23.2,"Boost inductor","",""],
+      [0,-76,20.6,"Light bar LEDs ×8","WS2812",""],
+      [0,10.5,22,"Display connector","40-pin RGB",""],
+      [31,10,22,"Touch connector","6-pin I2C",""],
+      [33,23,21.4,"NFC tag chip","NT3H2111, rewritten per sale","A customer taps an Android phone and the UPI app opens with the amount filled in (to test across apps)."],
+      [-36,33,21.6,"Audio amplifier","NS4168",""],
+      [0,0,23.6,"Tamper switch","opening wipes keys, alerts console",""],
+      [0,51,22.6,"Key switches ×3","✕, Home, ✓",""],
+      [0,75,23.8,"USB-C","power + POS link",""],
+      [47,-27,21.6,"Fuel-gauge link","I2C",""]
     ]},
    {name:"Touch screen",sub:"4 in IPS, 480 × 480, ST7701S",draw:function(g){
-      slab(g,[-40,-80,40,-4],21.6,3.4,"#1E2426",{top:"#F4F6F5"});
-      var f=flat(g,25);A.rect(f,-36,-78,72,72,"#FFFFFF");
-      [["Sale",1],["Tip",0],["Refund",0],["Shift",0]].forEach(function(t,i){A.rect(f,-33+i*16.8,-75,15.6,6,t[1]?"#14201E":"#EEF1F0",1.5);A.text(f,-25.2+i*16.8,-72,t[0],2.8,t[1]?"#fff":"#4B5755");});
-      A.qr(f,-32,-64,34,"#111","#fff");A.text(f,20,-56,"₹1,280",7,"#14201E");A.text(f,20,-47,"Bill #20417",3.2,"#55625F","middle",600);
-      A.rect(f,-32,-24,64,8,"#E4F2F8",1.5);A.text(f,0,-20,"Waiting for payment",3.6,"#0B5A72");
-      slab(g,[-8,-4,8,2],20,.4,"#D8A84A");
+      slab(g,[-40,-70,40,10],22.6,3.2,"#1E2426",{top:"#F4F6F5"});
+      var f=flat(g,25.8);A.rect(f,-36,-65,72,72,"#FFFFFF");
+      A.qr(f,-32,-56,38,"#111","#fff");A.text(f,22,-48,"₹1,280",6,"#14201E");A.text(f,22,-40,"Bill 20417",3,"#55625F","middle",600);
+      [["Sale",1],["Tip",0],["Refund",0],["Shift",0]].forEach(function(t,i){A.rect(f,-33+i*16.8,-14,15.6,5.6,t[1]?"#14201E":"#EEF1F0",1.5);A.text(f,-25.2+i*16.8,-11.2,t[0],2.6,t[1]?"#fff":"#4B5755");});
+      A.rect(f,-33,-5,66,7,"#E4F2F8",1.5);A.text(f,0,-1.5,"Waiting for payment",3.2,"#0B5A72");
+      slab(g,[-8,10,8,16],20.6,.4,"#D8A84A");
     },calls:[
-      [20,-56,25,"4 in square IPS","480 × 480, 500 nits","Big enough for QR, amount, bill, tip options and cashier name together."],
-      [-25,-72,25,"Touch tabs","Sale, Tip, Refund, Shift",""],
-      [-15,-47,25,"QR area","42 mm, scans from 50 cm",""],
-      [0,-20,25,"Status banner","colour + text + icon",""],
-      [0,-1,20.4,"Display FPC","40-pin RGB",""]
+      [22,-48,25.8,"4 in square IPS","480 × 480, 500 nits",""],
+      [-13,-37,25.8,"QR area","about 42 mm, scans from 50 cm",""],
+      [-25,-11,25.8,"Touch tabs","Sale, Tip, Refund, Shift",""],
+      [0,-1.5,25.8,"Status line","colour + words + icon",""],
+      [0,13,21,"Display FPC","",""]
     ]},
-   {name:"Touch film and NFC coil",sub:"GT911, 13.56 MHz antenna",draw:function(g){
-      slab(g,[-40,-80,40,-4],25.4,.6,"#9FD3E0",{op:.3,stroke:"rgba(160,220,235,.6)"});
-      var f=flat(g,26);for(var u=-36;u<=36;u+=8)el("path",{d:"M"+u+" -78V-6",stroke:"rgba(160,225,240,.5)","stroke-width":.35},f);
-      slab(g,[-30,50,30,80],25.4,.4,"#2D2D2D");
-      var c=flat(g,25.8);[0,3,6,9].forEach(function(d){A.rect(c,-28+d,52+d,56-2*d,26-2*d,"none",3,{stroke:"#C98A3C","stroke-width":.9});});
-      slab(g,[-6,-4,6,2],24,.4,"#D8A84A");
+   {name:"Touch film and NFC coil",sub:"GT911 touch, 13.56 MHz coil",draw:function(g){
+      slab(g,[-40,-70,40,10],25.8,.6,"#9FD3E0",{op:.3,stroke:"rgba(160,220,235,.6)"});
+      var f=flat(g,26.4);for(var u=-36;u<=36;u+=8)el("path",{d:"M"+u+" -68V8",stroke:"rgba(160,225,240,.5)","stroke-width":.35},f);
+      slab(g,[-18,14,18,30],25.8,.4,"#2D2D2D");
+      var c=flat(g,26.2);[0,2.5,5].forEach(function(d){A.rect(c,-16+d,15.5+d,32-2*d,13-2*d,"none",2.5,{stroke:"#C98A3C","stroke-width":.8});});
     },calls:[
-      [0,-42,26,"Capacitive touch","GT911, wet-finger mode",""],
-      [0,65,25.8,"NFC antenna coil","13.56 MHz, under the TAP mark",""],
-      [-30,65,25.8,"Ferrite sheet","shields the coil from the board",""],
-      [0,-1,24.4,"Touch FPC","6-pin",""]
+      [0,-30,26.4,"Capacitive touch","GT911, wet-finger mode",""],
+      [0,22,26.2,"NFC antenna coil","under the TAP mark",""],
+      [-18,22,26.2,"Ferrite sheet","shields the coil from the board",""]
     ]},
    {name:"Cover glass",sub:"1.8 mm, anti-glare, printed mask",draw:function(g){
-      slab(g,[-66,-82,66,82],26.4,1.8,"#1B2224",{op:.85,top:"#232B2E"});
-      var f=flat(g,28.2);A.rect(f,-37,-79,74,74,"#F4F6F5");A.qr(f,-32,-64,34,"#111","#fff");
-      el("path",{d:"M-40 -10 L0 -80 L12 -80 L-28 -10 Z",fill:"rgba(255,255,255,.12)"},f);
-      A.text(f,0,64,"TAP",5,"#8A9597");A.rect(f,-14,-83.5,28,2,"#3FA9D6",1);
+      slab(g,[-50,-72,50,32],26.4,1.8,"#1B2224",{op:.9,top:"#151B1C"});
+      var f=flat(g,28.2);A.rect(f,-37,-66,74,74,"#F4F6F5");A.qr(f,-32,-56,38,"#111","#fff");
+      el("path",{d:"M-44 26 L0 -68 L12 -68 L-32 26 Z",fill:"rgba(255,255,255,.08)"},f);
+      A.text(f,0,22,"TAP",4,"#8A9597");
     },calls:[
-      [-50,0,28.2,"Edge-to-edge glass","1.8 mm, anti-glare, oleophobic",""],
-      [0,64,28.2,"TAP mark","printed over the NFC coil",""],
-      [-50,-60,28.2,"Black mask","printed on the back of the glass",""]
+      [-44,-20,28.2,"Edge-to-edge glass","1.8 mm, anti-glare, oil-resistant",""],
+      [0,22,28.2,"TAP mark","printed over the NFC coil",""],
+      [-44,20,28.2,"Black mask","printed on the back of the glass",""]
     ]},
-   {name:"Front frame",sub:"3 keys, light bar",draw:function(g){
-      var z0=28.2,h=1.8,z=30;slab(g,[-70,-85,70,85],z0,h,"#2C3234",{noTop:true});
-      var holes=[[-66,-82,66,82]];
-      var f=flat(g,z);el("path",{d:holePath([-70,-85,70,85],holes),"fill-rule":"evenodd",fill:"#3A4244",stroke:"rgba(0,0,0,.3)","stroke-width":.6,"vector-effect":"non-scaling-stroke"},f);
-      [[-38,"✕","#9C3A31"],[0,"⌂","#3A4244"],[38,"✓","#23744A"]].forEach(function(k){slab(g,[k[0]-15,22,k[0]+15,38],26,4.4,k[2],{top:shade(k[2],1.12)});var t=flat(g,30.4);A.text(t,k[0],30,k[1],6,"#F4F6F5");});
+   {name:"Front frame and keys",sub:"graphite frame, 3 keys, light bar",draw:function(g){
+      frontShell(g,fp,28.2,1.8,[[-50,-72,50,32]],function(f){A.rect(f,-16,-76.6,32,1.2,"#3B3F9C",.6);A.text(f,0,70,"sealbox",2.8,"#77736C");});
+      [[-32,"✕","#D9631B"],[0,"⌂","#CFCBC3"],[32,"✓","#3E8E5A"]].forEach(function(k){slab(g,[k[0]-14,44,k[0]+14,58],26,4.4,k[2],{top:shade(k[2],1.08)});var t=flat(g,30.4);A.text(t,k[0],51,k[1],6,k[2]==="#CFCBC3"?"#262523":"#F4F6F5");});
     },calls:[
-      [-60,0,30,"Front frame","aluminium-look PC",""],
-      [38,30,30.4,"✓ Confirm","hardware key",""],
-      [-38,30,30.4,"✕ Cancel","hardware key",""],
-      [0,30,30.4,"Home","back to the sale screen",""]
+      [-52,0,30,"Front frame","graphite PC + ABS",""],
+      [0,-76,30,"Light bar","indigo at rest",""],
+      [32,51,30.4,"✓ Confirm","hardware key",""],
+      [-32,51,30.4,"✕ Cancel","hardware key",""],
+      [0,51,30.4,"Home","back to the sale screen",""]
     ]}
   ]};
 })();
-/* fix one sub on Pro battery: keep text clean */
-MODELS.pro.layers[1].calls[0][4]="5,200 mAh, two cells in parallel";
 
 /* ---------------- ENGINE ---------------- */
 SB.Teardown=function(opt){

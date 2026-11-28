@@ -45,19 +45,19 @@
       <div class="blk"><b>USB-C</b><span>charge + native USB flashing</span></div>
     </div></div>
     <div class="stack m-dukaan" style="margin-top:22px"><h3><span class="swatch"></span>Dukaan</h3><div class="blocks">
-      <div class="blk core"><b>ESP32-S3-WROOM-1</b><span>N8R2, BLE 5 + Classic*</span></div>
-      <div class="blk"><b>3.2" IPS</b><span>SPI, ST7789, PWM backlight</span></div>
-      <div class="blk"><b>20-key matrix</b><span>5 rows × 4 cols, 9 pins</span></div>
+      <div class="blk core"><b>ESP32-S3-WROOM-1</b><span>N8R2, Wi-Fi + Bluetooth LE</span></div>
+      <div class="blk"><b>3.5" IPS 320×480</b><span>SPI, ST7796, PWM backlight</span></div>
+      <div class="blk"><b>Capacitive touch</b><span>FT6336U, I2C + INT</span></div><div class="blk"><b>2 keys + volume</b><span>✕, ✓, vol + and −</span></div>
       <div class="blk"><b>NS4168 + 2 W</b><span>I2S</span></div>
       <div class="blk"><b>6 × WS2812</b><span>light bar</span></div>
-      <div class="blk"><b>18650 + IP5306</b><span>charge + 5 V boost</span></div>
+      <div class="blk"><b>LiPo 3,000 mAh</b><span>1 A charger, 3.3 V LDO</span></div>
       <div class="blk"><b>USB-C data</b><span>CDC serial to billing PC</span></div>
-    </div><p class="small muted">*ESP32-S3 has Bluetooth LE only. Classic Bluetooth printers need either BLE printers or a second radio. Plan: support BLE ESC/POS printers first, add an ESP32 (classic) co-processor only if pilots demand older printers.</p></div>
+    </div><p class="small muted">ESP32-S3 has Bluetooth LE, not Classic, so Dukaan supports Bluetooth LE receipt printers and Wi-Fi printers. Older Classic-only printers are not supported.</p></div>
     <div class="stack m-pro" style="margin-top:22px"><h3><span class="swatch"></span>Pro</h3><div class="blocks">
-      <div class="blk core"><b>ESP32-S3-WROOM-1</b><span>N16R8, Wi-Fi + BLE</span></div>
+      <div class="blk core"><b>ESP32-S3-WROOM-1</b><span>N16R8, Wi-Fi only (BLE off)</span></div>
       <div class="blk"><b>4" IPS 480×480</b><span>16-bit RGB, ST7701S, 3-wire SPI init</span></div>
       <div class="blk"><b>GT911 touch</b><span>I2C</span></div>
-      <div class="blk"><b>W5500 Ethernet</b><span>SPI, MagJack RJ45</span></div>
+      
       <div class="blk"><b>NT3H2111 NFC</b><span>I2C, coil under glass</span></div>
       <div class="blk"><b>2 × 18650</b><span>power path, MAX17048 gauge</span></div>
       <div class="blk"><b>Tamper switch</b><span>RTC-domain GPIO, wipes keys</span></div>
@@ -82,21 +82,21 @@
       </tbody><tfoot><tr><td>Total</td><td class="r">₹670</td></tr></tfoot></table></div></div>
       <div class="panel m-dukaan"><h3><span class="swatch"></span>Dukaan · sells at ₹1,999</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
         <tr><td>ESP32-S3-WROOM-1-N8R2</td><td class="r">250</td></tr>
-        <tr><td>3.2" IPS 320×240 (ST7789)</td><td class="r">300</td></tr>
-        <tr><td>18650 2,600 mAh + holder + PCM</td><td class="r">120</td></tr>
-        <tr><td>IP5306 + inductor</td><td class="r">22</td></tr>
+        <tr><td>3.5" IPS 320×480 + capacitive touch</td><td class="r">420</td></tr>
+        <tr><td>LiPo 104060 3,000 mAh + PCM</td><td class="r">130</td></tr>
+        <tr><td>Charger IC + 3.3 V LDO</td><td class="r">14</td></tr>
         <tr><td>36 mm 2 W speaker + NS4168</td><td class="r">37</td></tr>
-        <tr><td>20 double-shot keys + rubber</td><td class="r">60</td></tr>
+        <tr><td>2 silicone keys + 4 tactile switches</td><td class="r">14</td></tr>
         <tr><td>6 × WS2812 + diffuser</td><td class="r">14</td></tr>
         <tr><td>USB-C, ESD, LDO, side switches</td><td class="r">18</td></tr>
         <tr><td>PCB 2-layer 112×142 + SMT</td><td class="r">95</td></tr>
         <tr><td>Shells, stand, glass</td><td class="r">130</td></tr>
         <tr><td>Misc, cable, box</td><td class="r">45</td></tr>
-      </tbody><tfoot><tr><td>Total</td><td class="r">₹1,091</td></tr></tfoot></table></div></div>
+      </tbody><tfoot><tr><td>Total</td><td class="r">₹1,177</td></tr></tfoot></table></div></div>
       <div class="panel m-pro"><h3><span class="swatch"></span>Pro · sells at ₹3,999</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
         <tr><td>ESP32-S3-WROOM-1-N16R8</td><td class="r">330</td></tr>
         <tr><td>4" 480×480 IPS + GT911 touch</td><td class="r">720</td></tr>
-        <tr><td>W5500, MagJack, 25 MHz crystal</td><td class="r">170</td></tr>
+        
         <tr><td>NT3H2111, coil, ferrite</td><td class="r">85</td></tr>
         <tr><td>2 × 18650, BMS, MAX17048</td><td class="r">270</td></tr>
         <tr><td>Power path + boost</td><td class="r">60</td></tr>
@@ -105,7 +105,7 @@
         <tr><td>PCB 4-layer + SMT</td><td class="r">210</td></tr>
         <tr><td>Shell, 1.8 mm printed glass, frame</td><td class="r">260</td></tr>
         <tr><td>Misc, box</td><td class="r">70</td></tr>
-      </tbody><tfoot><tr><td>Total</td><td class="r">₹2,260</td></tr></tfoot></table></div></div>
+      </tbody><tfoot><tr><td>Total</td><td class="r">₹2,090</td></tr></tfoot></table></div></div>
     </div>
     <p class="note" style="margin-top:20px">Why e-paper on the cheapest model when a small colour LCD costs less: e-paper is readable in direct sun, needs no backlight, and lets a 1,000 mAh cell last a week. A colour LCD would need a bigger battery and still wash out at noon. The night lamp covers evenings.</p>
   </div></section>
@@ -132,18 +132,18 @@
       </tbody></table></div></div>
       <div class="stack">
         <div class="panel m-dukaan"><h3><span class="swatch"></span>Dukaan, ESP32-S3</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
-          <tr><td>Display SPI</td><td>SCK 12, MOSI 11, CS 10, DC 9, RST 8, backlight PWM 7</td></tr>
-          <tr><td>Key matrix</td><td>Rows 4, 5, 6, 15, 16 · cols 17, 18, 21, 47</td></tr>
+          <tr><td>Display SPI (ST7796)</td><td>SCK 12, MOSI 11, CS 10, DC 9, RST 8, backlight PWM 7</td></tr>
+          <tr><td>Touch</td><td>I2C SDA 4, SCL 5, INT 6, RST 15</td></tr><tr><td>Keys</td><td>✕ on 16, ✓ on 17</td></tr>
           <tr><td>I2S audio</td><td>BCLK 1, LRCK 2, DOUT 42</td></tr>
           <tr><td>Light bar</td><td>WS2812 on 48</td></tr>
           <tr><td>Volume</td><td>+ on 39, − on 40</td></tr>
-          <tr><td>Power</td><td>Battery sense 3 (ADC), IP5306 KEY 41</td></tr>
+          <tr><td>Power</td><td>Battery sense 3 (ADC), charge status 41</td></tr>
           <tr><td>USB</td><td>19 / 20 native USB (CDC to billing PC)</td></tr>
         </tbody></table></div></div>
         <div class="panel m-pro"><h3><span class="swatch"></span>Pro, ESP32-S3</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
           <tr><td>RGB display</td><td>16 data lines + PCLK, HSYNC, VSYNC, DE (≈20 pins); 3-wire SPI init shares data pins</td></tr>
           <tr><td>I2C bus</td><td>GT911 touch, NT3H2111 NFC, MAX17048 gauge</td></tr>
-          <tr><td>SPI3</td><td>W5500 Ethernet + INT and RST</td></tr>
+          
           <tr><td>I2S</td><td>NS4168</td></tr>
           <tr><td>Other</td><td>3 keys, WS2812 bar, tamper (RTC GPIO), dock detect</td></tr>
         </tbody></table></div><p class="small muted">Pro is pin-tight. If the layout won’t close, move keys and light bar to an I2C expander.</p></div>
@@ -166,7 +166,7 @@
   </div></section>
 
   <section class="band band-sunk" id="ble"><div class="wrap">
-    <div class="head"><h2>Bluetooth protocol</h2><p class="lede">One GATT service. Messages are CBOR. Anything that changes money or settings carries an HMAC tag and a counter. UUIDs below are prototype values; generate your own before production.</p></div>
+    <div class="head"><h2>Bluetooth protocol</h2><p class="lede">Used by Mandi and Dukaan. Pro has no Bluetooth and uses the same messages over TLS on Wi-Fi. One GATT service. Messages are CBOR. Anything that changes money or settings carries an HMAC tag and a counter. UUIDs below are prototype values; generate your own before production.</p></div>
     <div class="tw"><table class="t">
       <thead><tr><th>Characteristic</th><th>UUID suffix</th><th>Direction</th><th>Contents</th></tr></thead>
       <tbody>
@@ -191,7 +191,7 @@
 ← FAILED SB7K2P9Q4M1X DECLINED
 → CANCEL
 ← READY</pre>
-    <p class="muted small" style="margin-top:10px">Pro accepts the same commands as JSON on <code>POST /v1/sale</code> on the store network, with a per-counter token.</p>
+    <p class="muted small" style="margin-top:10px">Pro accepts the same commands as JSON on <code>POST /v1/sale</code> over the store Wi-Fi, with a per-counter token. Dukaan accepts them over Wi-Fi too.</p>
   </div></section>
 
   <section class="band band-sunk" id="fw"><div class="wrap">
@@ -243,7 +243,7 @@
   <section class="band" id="cert"><div class="wrap">
     <div class="head"><h2>Certification and rules</h2><p class="lede">Confirm the current list with a BIS-recognised lab before launch. Sources are consultancy and lab pages, not the regulators themselves.</p></div>
     <ul class="rule-list">
-      <li><span>WPC ETA</span><span>Radio approval for Bluetooth and Wi-Fi products, separate from BIS <span class="ev ev-r">reported</span>. Using pre-certified ESP32 modules helps the test report.</span></li>
+      <li><span>WPC ETA</span><span>Radio approval for each model’s radios (Bluetooth for Mandi, Bluetooth and Wi-Fi for Dukaan, Wi-Fi for Pro), separate from BIS <span class="ev ev-r">reported</span>. Using pre-certified ESP32 modules helps the test report.</span></li>
       <li><span>BIS CRS, battery</span><span>Lithium cells and packs need IS 16046 (Part 2) under the Compulsory Registration Scheme <span class="ev ev-r">reported</span>. Buy cells that already carry a BIS registration.</span></li>
       <li><span>No charger in the box</span><span>Shipping only a cable avoids adding a power adapter to the certification scope and keeps the price down. Any phone charger works.</span></li>
       <li><span>E-waste and battery EPR</span><span>Producer registration for e-waste and batteries <span class="ev ev-a">to confirm</span>.</span></li>

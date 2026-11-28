@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SealBox Ecosystem</title>
-<meta name="description" content="What each SealBox model connects to: phones, neighbours' phones, printers, billing software, store networks and basic phones.">
+<meta name="description" content="What each SealBox model connects to: Bluetooth for Mandi, Bluetooth and Wi-Fi for Dukaan, Wi-Fi for Pro.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
@@ -28,13 +28,13 @@
   <section class="page-hero"><div class="wrap">
     <span class="kicker">Ecosystem</span>
     <h1>What each box talks to</h1>
-    <p class="lede">Every SealBox starts with your phone over Bluetooth. From there the circle widens with the business: neighbours’ phones at the mandi, printers and billing software at the dukaan, the store network and a central console at Pro.</p>
+    <p class="lede">Each model has the radio its business needs. Mandi uses Bluetooth only, to your phone or a neighbour’s. Dukaan has Bluetooth for phones and printers plus Wi-Fi for the shop network. Pro is Wi-Fi only, talking straight to the payment partner, billing system and console.</p>
   </div></section>
 
   <section class="band m-mandi" id="mandi" style="padding-top:0"><div class="wrap">
     <div class="head"><h2><span class="swatch"></span>Mandi: your phone, your row</h2></div>
     <div class="eco">
-      <div class="hub"><b>Mandi</b><span class="muted small">₹899 · Bluetooth LE</span></div>
+      <div class="hub"><b>Mandi</b><span class="muted small">₹899 · Bluetooth only</span></div>
       <div class="wire" aria-hidden="true"></div>
       <div class="links">
         <div class="ln"><small>Bluetooth</small><div><b>Mandi app on your Android phone</b><span>Under 10 MB, Hindi-first, voice-guided setup. Reads your UPI app’s payment notifications and signs PAID.</span></div></div>
@@ -48,13 +48,13 @@
   <section class="band band-sunk m-dukaan" id="dukaan"><div class="wrap">
     <div class="head"><h2><span class="swatch"></span>Dukaan: the shop counter</h2></div>
     <div class="eco">
-      <div class="hub"><b>Dukaan</b><span class="muted small">₹1,999 · Bluetooth LE + Classic, USB</span></div>
+      <div class="hub"><b>Dukaan</b><span class="muted small">₹1,999 · Bluetooth + Wi-Fi, USB</span></div>
       <div class="wire" aria-hidden="true"></div>
       <div class="links">
         <div class="ln"><small>Bluetooth</small><div><b>Owner phone + 3 staff phones</b><span>Staff confirm payments. Only the owner refunds, changes the payee or unpairs.</span></div></div>
-        <div class="ln"><small>Bluetooth</small><div><b>Any 58 mm receipt printer</b><span>Standard ESC/POS printers. Receipts and the day-close slip. Queues if the printer is off.</span></div></div>
-        <div class="ln"><small>USB</small><div><b>Billing software on a PC</b><span>Sends amount and bill number over USB serial with an open protocol. No retyping.</span></div></div>
-        <div class="ln"><small>In the app</small><div><b>Khata</b><span>Credit customers, balances and reminders. Payments tagged with F2 update balances.</span></div></div>
+        <div class="ln"><small>Wi-Fi</small><div><b>Shop Wi-Fi, direct</b><span>Signed confirmations straight from the payment partner, no phone needed. Falls back to the owner’s phone over Bluetooth if the Wi-Fi drops.</span></div></div><div class="ln"><small>Bluetooth / Wi-Fi</small><div><b>58 mm receipt printer</b><span>Bluetooth LE or Wi-Fi ESC/POS printers. Receipts and the day-close slip. Queues if the printer is off.</span></div></div>
+        <div class="ln"><small>USB / Wi-Fi</small><div><b>Billing software</b><span>Sends amount and bill number over USB or the shop Wi-Fi with an open protocol. No retyping.</span></div></div>
+        <div class="ln"><small>In the app</small><div><b>Khata</b><span>Credit customers, balances and reminders. Payments tagged with the Khata button update balances.</span></div></div>
         <div class="ln"><small>Internet</small><div><b>Payment partner (Business tier)</b><span>Server-confirmed payments, refunds and next-day settlement.</span></div></div>
       </div>
     </div>
@@ -63,14 +63,14 @@
   <section class="band m-pro" id="pro"><div class="wrap">
     <div class="head"><h2><span class="swatch"></span>Pro: the store system</h2></div>
     <div class="eco">
-      <div class="hub"><b>Pro</b><span class="muted small">₹3,999 · Ethernet, Wi-Fi, BLE, NFC, USB</span></div>
+      <div class="hub"><b>Pro</b><span class="muted small">₹3,999 · Wi-Fi only, NFC, USB</span></div>
       <div class="wire" aria-hidden="true"></div>
       <div class="links">
-        <div class="ln"><small>LAN / USB</small><div><b>POS and ERP</b><span>Local HTTP API on the store network, USB, or the cloud API with webhooks. Amount and invoice come from billing.</span></div></div>
-        <div class="ln"><small>Internet</small><div><b>Payment partner, direct</b><span>Signed confirmations over the store network. No phone needed at the counter.</span></div></div>
+        <div class="ln"><small>Wi-Fi / USB</small><div><b>POS and ERP</b><span>Local HTTP API on the store Wi-Fi, USB, or the cloud API with webhooks. Amount and invoice come from billing.</span></div></div>
+        <div class="ln"><small>Internet</small><div><b>Payment partner, direct</b><span>Signed confirmations over Wi-Fi, checked by the box itself. No phone and no Bluetooth in the loop. A second saved network covers a dead access point.</span></div></div>
         <div class="ln"><small>Internet</small><div><b>Store console</b><span>All counters and stores: live sales, cashier shifts, refunds, settlement, chargeback evidence, firmware updates. ₹199 a month per store <span class="ev ev-a">proposed</span>.</span></div></div>
-        <div class="ln"><small>Bluetooth</small><div><b>Manager and staff phones</b><span>Backup confirmation path and alerts.</span></div></div>
-        <div class="ln"><small>Pogo / LAN</small><div><b>Pro Dock or network printer</b><span>Dock charges the box and prints receipts.</span></div></div>
+        <div class="ln"><small>Internet</small><div><b>Manager phones</b><span>Alerts and approvals through the console app, not a direct link to the box.</span></div></div>
+        <div class="ln"><small>Pogo / Wi-Fi</small><div><b>Pro Dock or Wi-Fi printer</b><span>Dock charges the box and prints receipts.</span></div></div>
         <div class="ln"><small>NFC</small><div><b>Customer’s Android phone</b><span>Tap to open the UPI app with the amount filled in <span class="ev ev-a">to test</span>.</span></div></div>
       </div>
     </div>
@@ -79,7 +79,7 @@
   <section class="band band-sunk"><div class="wrap">
     <div class="head"><h2>Basic phones on both sides of the counter</h2><p class="lede">PhonePe launched UPI 123Pay for feature phones on 31 August 2026, aiming at about 20 crore users without internet <span class="ev ev-r">reported</span>. Nokia 105 (2023), 106 4G and 105 Classic ship with UPI 123PAY built in <span class="ev ev-r">reported</span>.</p></div>
     <div class="grid-2">
-      <div class="panel"><h3>The customer has a basic phone</h3><p class="muted">They can’t scan a QR, but they can pay a mobile number or UPI ID with 123PAY, by calling their bank’s IVR number or using the phone’s built-in UPI app. Every model has a key for this: 123 on Mandi, F3 on Dukaan, a tab on Pro. It shows the amount, your number and your name in big digits. The confirmation reaches the box the same way as a QR payment.</p></div>
+      <div class="panel"><h3>The customer has a basic phone</h3><p class="muted">They can’t scan a QR, but they can pay a mobile number or UPI ID with 123PAY, by calling their bank’s IVR number or using the phone’s built-in UPI app. Every model has a key for this: the 123 key on Mandi, the 123 button on Dukaan’s screen, and on Pro’s screen. It shows the amount, your number and your name in big digits. The confirmation reaches the box the same way as a QR payment.</p></div>
       <div class="panel"><h3>The seller has a basic phone</h3><ul>
         <li><strong>Row Mode</strong>, available now: a neighbour’s smartphone confirms.</li>
         <li><strong>Exact-amount check</strong>, always works: look for ₹40.07 in the bank SMS and press ✓.</li>
@@ -92,7 +92,7 @@
     <div class="head"><h2>Open for developers</h2></div>
     <ul class="rule-list">
       <li><span>USB serial protocol</span><span>Dukaan and Pro accept <code>AMOUNT</code> and <code>BILL</code> commands from billing software and report <code>PAID</code>, <code>FAILED</code> and <code>PENDING</code> back. Published in the build guide.</span></li>
-      <li><span>Local HTTP API (Pro)</span><span>Same commands over the store network, with a per-counter token.</span></li>
+      <li><span>Local HTTP API (Pro)</span><span>Same commands over the store Wi-Fi, with a per-counter token. Dukaan supports it on shop Wi-Fi too.</span></li>
       <li><span>Cloud webhooks (Pro console)</span><span>Every sale event, signed, for ERP and accounting systems.</span></li>
       <li><span>CSV exports</span><span>Every model, from the app: date, amount, bill, UTR, status.</span></li>
     </ul>

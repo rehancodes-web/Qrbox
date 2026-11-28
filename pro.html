@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SealBox Pro</title>
-<meta name="description" content="SealBox Pro: a ₹3,999 networked UPI counter for supermarkets, pharmacy chains and restaurants, with POS integration, cashier roles and a store console.">
+<meta name="description" content="SealBox Pro: a ₹3,999 Wi-Fi UPI counter for supermarkets, pharmacy chains and restaurants, with a 4-inch touch screen, POS integration, cashier roles and a store console.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
@@ -18,17 +18,17 @@
     <div class="stack">
       <span class="kicker"><span class="swatch"></span>SealBox Pro · ₹3,999</span>
       <h1>One counter of many, managed as one</h1>
-      <p class="lede">A 4-inch square touch screen, a network port and a local API. Pro takes the amount from your billing system, confirms payments over the store network, and lets a manager see every counter from one console.</p>
+      <p class="lede">A 4-inch square touch screen on Wi-Fi. Pro takes the amount from your billing system, gets signed payment confirmations straight from your payment partner, and reports to one console for every counter. No phone and no Bluetooth needed.</p>
       <div class="controls" id="ctl"><p class="small muted">Tap the on-screen keypad, try the Tip, Refund and Shift tabs, then press ✓ Confirm.</p></div>
       <pre class="log" id="log" aria-live="polite"></pre>
     </div>
   </div></section>
 
   <section class="band band-sunk"><div class="wrap">
-    <div class="head"><h2>Built for counters with shifts and systems</h2><p class="lede">A supermarket or pharmacy chain has billing software, cashiers on rotating shifts, an accountant matching thousands of payments, and audits. Pro is built to sit inside that system instead of beside it.</p></div>
+    <div class="head"><h2>Built for counters with shifts and systems</h2><p class="lede">A supermarket or pharmacy chain has billing software, cashiers on rotating shifts, an accountant matching thousands of payments, and audits. Pro sits inside that system on the store’s Wi-Fi.</p></div>
     <div class="grid-3">
-      <div class="panel"><h3>Takes the amount from billing</h3><p class="muted">The POS sends the amount and invoice number over USB, the store network or the cloud API. The cashier never retypes a number.</p></div>
-      <div class="panel"><h3>Confirms without a phone</h3><p class="muted">On the store network, Pro gets signed payment confirmations from your payment partner’s server directly. Bluetooth to the manager’s phone is the backup.</p></div>
+      <div class="panel"><h3>Takes the amount from billing</h3><p class="muted">The POS sends the amount and invoice number over Wi-Fi or USB. The cashier never retypes a number.</p></div>
+      <div class="panel"><h3>No phone in the loop</h3><p class="muted">Pro hears from your payment partner’s server over Wi-Fi and checks the signature itself. Nobody’s phone battery decides whether a sale is confirmed.</p></div>
       <div class="panel"><h3>Roles and approvals</h3><p class="muted">Cashiers sign in with a PIN at shift start. Refunds and voids need a manager PIN. Every action goes into an audit log.</p></div>
     </div>
   </div></section>
@@ -36,16 +36,15 @@
   <section class="band"><div class="wrap">
     <div class="head"><h2>What’s on the box, and why</h2></div>
     <ul class="rule-list">
-      <li><span>4" square touch screen</span><span>480 × 480 IPS with a white interface. Room for the QR, amount, invoice, tip options and cashier name at once. Works with wet fingers.</span></li>
+      <li><span>4" square touch screen</span><span>480 × 480 IPS under edge-to-edge glass. Room for the QR, amount, invoice, tip and cashier at once. Works with wet fingers.</span></li>
       <li><span>Three hardware keys</span><span>✕ Cancel, Home and ✓ Confirm, so the essential actions never depend on the touch screen.</span></li>
-      <li><span>Sale, Tip, Refund, Shift tabs</span><span>Tip for restaurants, Refund behind a manager PIN, Shift for the cashier’s running totals.</span></li>
-      <li><span>Ethernet port</span><span>RJ45 to the store network. Wi-Fi as a second path.</span></li>
-      <li><span>NFC tap area</span><span>The box rewrites an NFC tag for every sale. An Android customer taps and their UPI app opens with the amount filled in <span class="ev ev-a">to test across UPI apps</span>.</span></li>
-      <li><span>Light bar</span><span>Eight LEDs across the top, visible down the checkout line.</span></li>
-      <li><span>3 W speaker</span><span>All voice languages stored.</span></li>
+      <li><span>Wi-Fi only</span><span>One radio, one network to manage. Saves two primary networks so it can fail over to a second access point or a manager’s hotspot.</span></li>
+      <li><span>Sale, Tip, Refund, Shift</span><span>Tip for restaurants, Refund behind a manager PIN, Shift for the cashier’s running totals.</span></li>
+      <li><span>NFC tap area</span><span>Rewritten for every sale. An Android customer taps and the UPI app opens with the amount filled in <span class="ev ev-a">to test across UPI apps</span>.</span></li>
+      <li><span>Light bar</span><span>Indigo at rest, eight LEDs across the top, visible down the checkout line.</span></li>
       <li><span>VESA 75 mount and lock slot</span><span>Fits standard POS arms. A cable lock stops it walking away.</span></li>
-      <li><span>Dock pogo pins</span><span>Drops into the optional dock, which charges it and adds a 58 mm receipt printer.</span></li>
-      <li><span>Tamper switch</span><span>Opening the case wipes the pairing keys and alerts the console.</span></li>
+      <li><span>Dock pins</span><span>Drops into the optional dock, which charges it and adds a 58 mm receipt printer.</span></li>
+      <li><span>Tamper switch</span><span>Opening the case wipes the keys and alerts the console.</span></li>
       <li><span>Fuel gauge</span><span>True battery percentage, with a warning to the manager before it runs out.</span></li>
     </ul>
   </div></section>
@@ -54,21 +53,21 @@
     <div class="panel">
       <h2 style="font-size:1.7rem">Foolproof for ₹3,999</h2>
       <ul>
-        <li><strong>Two paths to confirmation.</strong> If the store network drops, Pro switches to Bluetooth through the manager’s phone and tells the cashier.</li>
-        <li><strong>Amount can’t be retyped wrong.</strong> When the POS sends it, the keypad is locked for that sale.</li>
-        <li><strong>Every refund is approved and logged.</strong> Manager PIN, original UTR, reason code.</li>
-        <li><strong>Late payments land on the right invoice.</strong> A payment for an old QR is matched to its own invoice, never to the current customer.</li>
-        <li><strong>Box opened?</strong> Keys wiped, console alerted, box refuses to show QRs until re-paired by the owner.</li>
-        <li><strong>Chargeback evidence in one export.</strong> Amount, time, UTR, invoice and cashier for any sale.</li>
+        <li><strong>Two Wi-Fi networks.</strong> If the main access point drops, Pro moves to the backup network and tells the cashier. If both are down, it says so and never shows green without proof.</li>
+        <li><strong>Amount can’t be retyped wrong.</strong> When the POS sends it, the keypad locks for that sale.</li>
+        <li><strong>Every refund is approved and logged:</strong> manager PIN, original UTR, reason.</li>
+        <li><strong>Late payments land on the right invoice,</strong> never on the current customer.</li>
+        <li><strong>Box opened?</strong> Keys wiped, console alerted, no QRs until the owner re-enrols it.</li>
+        <li><strong>Chargeback evidence in one export:</strong> amount, time, UTR, invoice, cashier.</li>
       </ul>
     </div>
     <div class="panel">
       <h2 style="font-size:1.7rem">Connects to</h2>
       <ul>
-        <li><strong>POS and ERP</strong> over USB, the local HTTP API on the store network, or the cloud API with webhooks.</li>
-        <li><strong>Store console</strong> for all counters and stores, optional at ₹199 a month per store <span class="ev ev-a">proposed</span>.</li>
-        <li><strong>Dock printer</strong> or any network ESC/POS printer.</li>
-        <li><strong>Manager and staff phones</strong> over Bluetooth, as backup and for alerts.</li>
+        <li><strong>POS and ERP</strong> over the local Wi-Fi API, USB, or the cloud API with webhooks.</li>
+        <li><strong>Your payment partner</strong>, directly over Wi-Fi.</li>
+        <li><strong>Store console</strong> for all counters and stores, with alerts to managers’ phones over the internet. ₹199 a month per store, optional <span class="ev ev-a">proposed</span>.</li>
+        <li><strong>Dock printer</strong> or any Wi-Fi ESC/POS printer.</li>
       </ul>
       <a class="btn line sm" href="ecosystem.html#pro">See the Pro ecosystem</a>
     </div>
@@ -78,14 +77,14 @@
     <div class="head"><h2>Specifications</h2></div>
     <div class="tw"><table class="t compact" style="min-width:0">
       <tbody>
-        <tr><td>Size and weight</td><td>140 × 170 × 30 mm, about 520 g <span class="ev ev-a">target</span></td></tr>
+        <tr><td>Size and weight</td><td>116 × 160 × 26 mm, about 460 g <span class="ev ev-a">target</span></td></tr>
         <tr><td>Screen</td><td>4" IPS, 480 × 480, 500 nits, capacitive touch with wet-finger mode</td></tr>
         <tr><td>Processor</td><td>ESP32-S3, 16 MB flash, 8 MB PSRAM</td></tr>
-        <tr><td>Network</td><td>10/100 Ethernet (W5500), Wi-Fi 2.4 GHz, Bluetooth LE 5</td></tr>
+        <tr><td>Wireless</td><td>Wi-Fi 2.4 GHz only (the chip’s Bluetooth is switched off in firmware)</td></tr>
         <tr><td>NFC</td><td>NT3H2111 connected tag, rewritten per sale</td></tr>
         <tr><td>Battery</td><td>2 × 18650, 5,200 mAh, fuel gauge; runs from the dock or USB-C</td></tr>
-        <tr><td>Security</td><td>Secure boot, flash encryption, tamper switch, cashier PINs, audit log</td></tr>
-        <tr><td>Mounting</td><td>VESA 75, lock slot, dock pogo pins</td></tr>
+        <tr><td>Security</td><td>Secure boot, flash encryption, tamper switch, TLS to the server, cashier PINs, audit log</td></tr>
+        <tr><td>Mounting</td><td>VESA 75, lock slot, dock pins</td></tr>
         <tr><td>Sales log</td><td>Last 50,000 sales on the box, synced to the console</td></tr>
         <tr><td>Options</td><td>Pro Dock with 58 mm printer, ₹2,499 <span class="ev ev-a">proposed</span></td></tr>
       </tbody>

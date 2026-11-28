@@ -23,7 +23,7 @@
     <ul class="rule-list">
       <li><span>“See, I paid” with a screenshot</span><span>The box never looks at the customer’s phone. It stays blue until your bank confirms this sale.</span></li>
       <li><span>A fake “payment received” voice</span><span>Fake UPI apps can play a soundbox-style announcement. SealBox never listens for sounds. Only a signed message can turn it green.</span></li>
-      <li><span>A stranger sends “PAID” over Bluetooth</span><span>Every confirmation carries a signature made with a key only your paired phone (or Pro’s store link) and the box hold. Anything else is dropped and logged.</span></li>
+      <li><span>A stranger sends “PAID” over Bluetooth</span><span>Every confirmation carries a signature made with a key only your paired phone, or the payment partner’s server over Wi-Fi, and the box hold. Anything else is dropped and logged.</span></li>
       <li><span>Recording a real “PAID” and replaying it</span><span>Each message names the sale reference, the amount and a counter that only goes up. An old message matches neither.</span></li>
       <li><span>Changing the UPI ID to someone else’s</span><span>The payee is locked in the box. A change needs the owner’s phone, a key press on the box and an on-screen confirm of the new name. Your name never leaves the screen.</span></li>
       <li><span>Pasting a printed QR on top</span><span>The QR is light from a screen and changes every sale. A sticker would cover the amount and name, which customers notice.</span></li>
@@ -35,7 +35,7 @@
   <section class="band band-sunk"><div class="wrap grid-2">
     <div class="panel">
       <h2 style="font-size:1.7rem">How “PAID” is built</h2>
-      <p class="muted">At pairing, the box and the phone agree a secret key using Bluetooth LE Secure Connections with a 6-digit code shown on both screens. The box keeps the key in encrypted flash, wrapped by a device key burned into the chip’s eFuses, which software can’t read.</p>
+      <p class="muted">Mandi and Dukaan pair with a phone using Bluetooth LE Secure Connections and a 6-digit code shown on both screens. Pro has no Bluetooth: it is enrolled over Wi-Fi by scanning a one-time code on its screen with the owner’s console, and talks to the server over TLS. The box keeps the key in encrypted flash, wrapped by a device key burned into the chip’s eFuses, which software can’t read.</p>
 <pre class="code">PAID {
   ref:     "SB7K2P9Q4M1X"   // made by the box for this sale
   amount:  4000             // paise

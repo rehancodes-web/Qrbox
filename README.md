@@ -10,9 +10,9 @@ A family of UPI QR boxes for Indian businesses. You type the amount, the box sho
 
 | Model | Price (target) | For | Key hardware |
 |---|---|---|---|
-| Mandi | ₹899 | Carts, stalls, tea shops | ESP32-C3, 1.54" e-paper, 16 rubber keys, 1,000 mAh, night lamp |
-| Dukaan | ₹1,999 | Kirana, chemists, small restaurants | ESP32-S3, 3.2" IPS, 20 keys with Bill/Khata/123/Print, 18650, USB billing link |
-| Pro | ₹3,999 | Supermarkets, chains, busy restaurants | ESP32-S3, 4" 480×480 touch, Ethernet, NFC, 2×18650, tamper switch |
+| Mandi | ₹899 | Carts, stalls, tea shops | ESP32-C3, Bluetooth only, 1.54" e-paper, 16 physical rubber keys, 1,000 mAh, night lamp |
+| Dukaan | ₹1,999 | Kirana, chemists, small restaurants | ESP32-S3, Bluetooth + Wi-Fi, 3.5" touch screen, physical ✕ and ✓, 3,000 mAh, USB billing link |
+| Pro | ₹3,999 | Supermarkets, chains, busy restaurants | ESP32-S3, Wi-Fi only, 4" 480×480 touch, NFC, 2×18650, tamper switch |
 
 ## Site pages
 
@@ -27,6 +27,7 @@ A family of UPI QR boxes for Indian businesses. You type the amount, the box sho
 | `ecosystem.html` | What each model connects to, basic-phone support, developer interfaces |
 | `build.html` | Build plan, block diagrams, parts lists with costs, pin maps, QR format, BLE and USB protocols, firmware states, assembly, factory test, certification |
 | `pricing.html`, `faq.html`, `sources.html` | Buying information and sources |
+| `design.html` | Industrial design plan: diagnosis, rules, proportions, directions considered, screen system, decision |
 
 Shared code is in `assets/`: `site.css`, `site.js` (header, footer, QR helpers), `device.js` (box simulators), `teardown.js` (exploded-view engine and model geometry).
 
