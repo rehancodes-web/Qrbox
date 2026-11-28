@@ -59,7 +59,7 @@ function frontShell(g,fp,z0,h,holes,extra){
   MODELS.mandi={name:"Mandi",fp:fp,gap:28,lift:40,dims:"72 × 122 × 20 mm",
   layers:[
    {name:"Rear shell",sub:"graphite PC + ABS, hook slot",draw:function(g){
-      var f=shellTray(g,fp,13,3,[[-30,-55],[30,-55],[-30,55],[30,55]]);
+      var f=shellTray(g,fp,15.6,3,[[-30,-55],[30,-55],[-30,55],[30,55]]);
       for(var i=0;i<5;i++)A.rect(f,7+i*4.4,-40,1.6,14,"#0E0E0D",.8);
       A.rect(f,-26,2,40,1.2,"#2A2926");A.rect(f,-26,36,40,1.2,"#2A2926");
       A.rect(f,-20,-24,30,12,"#2A2926",2);
@@ -181,7 +181,7 @@ function frontShell(g,fp,z0,h,holes,extra){
   MODELS.dukaan={name:"Dukaan",fp:fp,gap:32,lift:52,dims:"78 × 134 × 22 mm",
   layers:[
    {name:"Rear shell",sub:"graphite, stand, wall keyholes",draw:function(g){
-      var f=shellTray(g,fp,15,3,[[-33,-61],[33,-61],[-33,61],[33,61]]);
+      var f=shellTray(g,fp,19.9,3,[[-33,-61],[33,-61],[-33,61],[33,61]]);
       A.rect(f,-14,24,28,22,"#2A2926",3);A.rect(f,-20,-30,40,3,"#2A2926",1.5);
       sideCut(g,{f:"front",v:67},-4.5,4.5,5,8.2);
       sideCut(g,{f:"right",u:39},-37,-29,8,11,"#141413");sideCut(g,{f:"right",u:39},-27,-19,8,11,"#141413");
@@ -280,7 +280,7 @@ function frontShell(g,fp,z0,h,holes,extra){
   MODELS.pro={name:"Pro",fp:fp,gap:36,lift:62,dims:"116 × 160 × 26 mm",
   layers:[
    {name:"Rear shell",sub:"graphite, VESA 75, lock slot, dock pins",draw:function(g){
-      var f=shellTray(g,fp,19,3,[[-51,-73],[51,-73],[-51,73],[51,73]]);
+      var f=shellTray(g,fp,28.2,3,[[-51,-73],[51,-73],[-51,73],[51,73]]);
       [[-37.5,-37.5],[37.5,-37.5],[-37.5,37.5],[37.5,37.5]].forEach(function(p){A.circ(f,p[0],p[1],2.6,"#55524D");});
       for(var i=0;i<5;i++)A.circ(f,-16+i*8,70,1.8,GOLD);
       A.rect(f,-12,-8,24,14,"#2A2926",2);
@@ -416,7 +416,6 @@ SB.Teardown=function(opt){
     layerG.forEach(function(g,i){
       g.setAttribute("transform","translate(0,"+(-off(i,p)).toFixed(2)+")");
       var op=1; if(f>=0&&i!==f&&p>.6)op=.13;
-      if(p<.02&&i>0&&i<n-1)op=0;
       g.style.opacity=op;
     });
     drawCallouts(V,p,f,s);
