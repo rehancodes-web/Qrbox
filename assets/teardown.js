@@ -382,11 +382,13 @@ function frontShell(g,fp,z0,h,holes,extra){
 /* ---------------- ENGINE ---------------- */
 SB.Teardown=function(opt){
   var svg=opt.svg, panel=opt.panel, section=opt.section, bar=opt.bar;
-  var model=null, layerG=[], callG=null, ovG=null, n=0, m=0, W=800, H=600, t=0, seg=-1, focus=-1;
+  var clipId="",model=null, layerG=[], callG=null, ovG=null, n=0, m=0, W=800, H=600, t=0, seg=-1, focus=-1;
   function build(name){
     model=MODELS[name]; n=model.layers.length; m=n+3;
     while(svg.firstChild)svg.removeChild(svg.firstChild);
     var root=el("g",{},svg); layerG=[];
+    var WALL={mandi:15.6,dukaan:19.9,pro:28.2}[name]||0,fp=model.fp,ins=3,cid="tdclip-"+name;
+    var cp=el("clipPath",{id:cid},el("defs",{},root));el("polygon",{points:pts([P(fp[0]+ins,fp[1]+ins,WALL),P(fp[2]-ins,fp[1]+ins,WALL),P(fp[2]-ins,fp[3]-ins,WALL),P(fp[0]+ins,fp[3]-ins,WALL)])},cp);clipId=cid;
     model.layers.forEach(function(L,i){var g=el("g",{class:"td-layer"},root);L.draw(g);layerG.push(g);});
     ovG=el("g",{},svg); callG=el("g",{},svg); liftCur=[];
     svg._root=root; seg=-1; resize(); update(true);
@@ -417,6 +419,7 @@ SB.Teardown=function(opt){
       g.setAttribute("transform","translate(0,"+(-off(i,p)).toFixed(2)+")");
       var op=1; if(f>=0&&i!==f&&p>.6)op=.13;
       g.style.opacity=op;
+      if(i>0&&i<n-1){if(p<.02)g.setAttribute("clip-path","url(#"+clipId+")");else g.removeAttribute("clip-path");}
     });
     drawCallouts(V,p,f,s);
     if(bar)bar.style.width=(t*100).toFixed(1)+"%";
