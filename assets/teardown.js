@@ -73,9 +73,9 @@ var MODELS={};
   // Assembled look: dark key wells and screen window, keycaps standing proud of the shell top (z 19).
   function closed(g){
     var f=flat(g,19),HOLE="#0E0E0D";
-    A.rect(f,-17.4,-48.4,34.8,34.8,HOLE);
-    A.rect(f,-14,-45,28,28,"#E8E7DF");A.qr(f,-13,-44,26,"#151515","#E8E7DF");
-    el("path",{d:"M-16 -16 L2 -46 L8 -46 L-10 -16 Z",fill:"rgba(255,255,255,.18)"},f);
+    A.rect(f,-29.4,-50.8,58.8,39.6,HOLE);
+    A.rect(f,-28.65,-50.1,57.3,38.2,"#E8E7DF");A.qr(f,-18,-49.1,36,"#151515","#E8E7DF");
+    el("path",{d:"M-24 -12 L-4 -50 L4 -50 L-16 -12 Z",fill:"rgba(255,255,255,.18)"},f);
     KV.forEach(function(v){KU.forEach(function(u){A.rect(f,u-6.6,v-6.6,13.2,13.2,HOLE,1.2);});});
     KV.forEach(function(v,ri){KU.forEach(function(u,ci){
       var c=(ri===3&&ci===3)?"#3E8E5A":(ri===0&&ci===3)?"#D9631B":"#CFCBC3";
@@ -124,7 +124,7 @@ var MODELS={};
       var f=flat(g,10.6);
       for(var u=-28;u<=28;u+=8)el("path",{d:"M"+u+" -56V56",stroke:"#1C8457","stroke-width":.35},f);
       KU.forEach(function(u){KV.forEach(function(v){A.circ(f,u,v,3.6,GOLD);A.circ(f,u,v,1.8,"#146B45");A.circ(f,u,v,.8,GOLD);});});
-      A.rect(f,-17,-50,34,38,"none",1,{stroke:"#1C8457","stroke-width":.8});
+      A.rect(f,-30,-52,60,42,"none",1,{stroke:"#1C8457","stroke-width":.8});
       [-6,-2,2,6].forEach(function(u){A.circ(f,u-20,-5,1,GOLD);});
       A.rect(f,22,-58,10,4,"#1E6B48");
       slab(g,[20,-56,33,-40],10.6,2.4,SILVER,{top:"#C9D0D3"});
@@ -151,17 +151,17 @@ var MODELS={};
       [-28,43,14.6,"Battery socket","JST-PH",""],
       [-20,-5,10.6,"Test pads","pogo-pin factory test",""]
     ]},
-   {name:"E-paper screen",sub:"1.54 in, 200 × 200, black on white",draw:function(g){
-      slab(g,[-18.6,-48,18.6,-14],12.4,1.2,"#D9DAD3",{top:"#E7E8E1"});
-      var f=flat(g,13.6);A.rect(f,-14,-45,28,28,"#E8E7DF");A.qr(f,-13,-44,26,"#151515","#E8E7DF");
-      A.rect(f,-6,-16,12,1.4,"#2B2B2B");
-      slab(g,[-6,-14,6,-6],11.2,.4,"#D8A84A",{op:.95});
+   {name:"E-paper screen",sub:"2.7 in, 264 × 176, black on white, landscape",draw:function(g){
+      slab(g,[-31,-51.5,31,-10.5],12.4,1.2,"#D9DAD3",{top:"#E7E8E1"});
+      var f=flat(g,13.6);A.rect(f,-28.65,-50.1,57.3,38.2,"#E8E7DF");A.qr(f,-18,-49.1,36,"#151515","#E8E7DF");
+      A.rect(f,-6,-11.6,12,1,"#2B2B2B");
+      slab(g,[-6,-10.5,6,-4],11.2,.4,"#D8A84A",{op:.95});
     },calls:[
-      [0,-34,13.6,"Active area","27.6 mm square, 200 × 200 px","While a QR is up it fills the whole panel, about 5 px per module. Scans from 10–25 cm (to test)."],
-      [-16,-46,13.6,"E-paper panel","readable in direct sun","Reflects light like paper, so the noon sun makes it clearer, not darker."],
-      [0,-15.3,13.6,"Driver on glass","SSD1681",""],
-      [0,-10,11.6,"Ribbon cable","folds down to the board",""],
-      [14,-20,13.6,"Holds an image unpowered","shows ‘Closed’ when off","The firmware draws a ‘Closed’ screen before sleeping so an old QR is never left up."]
+      [0,-31,13.6,"Active area","57 × 38 mm, 264 × 176 px","While a QR is up it fills the full 38 mm height, about 5.5 px per module. Scans from 10–25 cm (to test)."],
+      [-24,-46,13.6,"E-paper panel","readable in direct sun","Reflects light like paper, so the noon sun makes it clearer, not darker."],
+      [0,-11.1,13.6,"Driver on glass","SSD1680",""],
+      [0,-7,11.6,"Ribbon cable","folds down to the board",""],
+      [22,-16,13.6,"Holds an image unpowered","shows ‘Closed’ when off","The firmware draws a ‘Closed’ screen before sleeping so an old QR is never left up."]
     ]},
    {name:"Rubber keypad",sub:"16 round keys, one silicone sheet",draw:function(g){
       slab(g,[-32,-2,32,56],11.2,1,"#2E2D2B");
@@ -184,33 +184,33 @@ var MODELS={};
       [0,-56.5,13.6,"Lamp diffuser","spreads the night lamp",""]
     ]},
    {name:"Window lens",sub:"0.8 mm PC, hard-coated",draw:function(g){
-      slab(g,[-20,-50,20,-12],14.6,.8,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
-      var f=flat(g,15.4);el("path",{d:"M-16 -16 L2 -46 L8 -46 L-10 -16 Z",fill:"rgba(255,255,255,.35)"},f);
+      slab(g,[-31.5,-52,31.5,-10],14.6,.8,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
+      var f=flat(g,15.4);el("path",{d:"M-24 -12 L-4 -50 L4 -50 L-16 -12 Z",fill:"rgba(255,255,255,.35)"},f);
     },calls:[
       [0,-31,15.4,"Window lens","polycarbonate, anti-scratch",""],
-      [-18,-14,15.4,"Waterproof tape","seals lens to shell",""]
+      [-30,-11,15.4,"Waterproof tape","seals lens to shell",""]
     ]},
    {name:"Front shell",sub:"graphite, light bar, 16 key holes",draw:function(g){
-      var holes=[[-17.4,-48.4,17.4,-13.6]];KV.forEach(function(v){KU.forEach(function(u){holes.push([u-6.6,v-6.6,u+6.6,v+6.6]);});});
+      var holes=[[-29.4,-50.8,29.4,-11.2]];KV.forEach(function(v){KU.forEach(function(u){holes.push([u-6.6,v-6.6,u+6.6,v+6.6]);});});
       frontShell(g,fp,15.6,3.4,holes,function(f){A.rect(f,-12,-57.2,24,1.4,"#E5A000",.7);A.text(f,0,-5.4,"sealbox",2.8,"#77736C");A.rect(f,23,-57,6,1.2,"#1A1918",.6);});
     },calls:[
-      [-30,-25,19,"Front shell","graphite PC + ABS",""],
+      [-33,-3,19,"Front shell","graphite PC + ABS",""],
       [0,-57,19,"Light bar","marigold at rest; blue, green, amber, red for payments","The one place Mandi’s marigold colour appears."],
-      [0,-31,19,"Screen window","35 × 35 mm",""],
+      [0,-31,19,"Screen window","59 × 40 mm",""],
       [0,-5.4,19,"Wordmark","debossed, not printed",""],
       [26,-56.4,19,"Reset pinhole","for a paper clip",""]
     ]}
   ]};
 })();
 
-/* DUKAAN: 78 x 134 x 22 mm, Bluetooth + Wi-Fi, 3.5" touch */
+/* DUKAAN: 78 x 134 x 22 mm, Bluetooth + Wi-Fi, 4" touch */
 (function(){
   var fp=[-39,-67,39,67];
   // Assembled look: screen flush under the glass, keys proud of the shell top (z 22).
   function closed(g){
     var f=flat(g,22),HOLE="#0E0E0D";
-    A.rect(f,-26,-57,52,77.5,HOLE);A.rect(f,-24.5,-55,49,73.5,"#FFFFFF");A.qr(f,-23.5,-41.5,47,"#111","#fff");
-    el("path",{d:"M-24 18 L4 -56 L12 -56 L-16 18 Z",fill:"rgba(255,255,255,.18)"},f);
+    A.rect(f,-29.6,-61,59.2,87,HOLE);A.rect(f,-28.2,-60.2,56.4,84.5,"#FFFFFF");A.qr(f,-27,-45,54,"#111","#fff");
+    el("path",{d:"M-27 22 L4 -60 L12 -60 L-19 22 Z",fill:"rgba(255,255,255,.18)"},f);
     A.rect(f,-29.6,29.4,23.2,14.2,HOLE,1.2);A.rect(f,-3.6,29.4,33.2,14.2,HOLE,1.2);
     slab(g,[-29,30,-7,43],22,1.2,"#D9631B",{top:"#E2722D"});slab(g,[-3,30,29,43],22,1.2,"#3E8E5A",{top:"#4A9C66"});
     var k=flat(g,23.2);A.text(k,-18,36.5,"✕",5,"#fff");A.text(k,13,36.5,"✓",5,"#fff");
@@ -271,25 +271,25 @@ var MODELS={};
       [27,-3,18.2,"Battery socket","",""],
       [-27,53,18.2,"Speaker socket","",""]
     ]},
-   {name:"Touch screen",sub:"3.5 in IPS, 320 × 480, portrait",draw:function(g){
-      slab(g,[-27,-58,27,21],16,2.8,"#1E2426",{top:"#F4F6F5"});
-      var f=flat(g,18.8);A.rect(f,-24.5,-55,49,73.5,"#FFFFFF");A.qr(f,-23.5,-41.5,47,"#111","#fff");
-      slab(g,[-8,21,8,27],14.6,.4,"#D8A84A");
+   {name:"Touch screen",sub:"4 in IPS, 320 × 480, portrait",draw:function(g){
+      slab(g,[-30.5,-62.5,30.5,26.5],16,2.8,"#1E2426",{top:"#F4F6F5"});
+      var f=flat(g,18.8);A.rect(f,-28.2,-60.2,56.4,84.5,"#FFFFFF");A.qr(f,-27,-45,54,"#111","#fff");
+      slab(g,[-8,26.5,8,29],14.6,.4,"#D8A84A");
     },calls:[
-      [0,-30,18.8,"IPS panel","3.5 in, 320 × 480, 450 nits","Wide viewing angle for customers scanning from the side. While a QR is up it takes the full width of the panel."],
-      [0,-17,18.8,"Full-screen QR","nothing else on screen while it’s up","The QR uses the full 49 mm width. Amount, bill and status show before and after, and in the voice and light bar."],
+      [0,-30,18.8,"IPS panel","4 in, 320 × 480, 450 nits","Wide viewing angle for customers scanning from the side. While a QR is up it takes the full width of the panel."],
+      [0,-17,18.8,"Full-screen QR","nothing else on screen while it’s up","The QR uses nearly the full 56 mm width. Amount, bill and status show before and after, and in the voice and light bar."],
       [-27,0,17.4,"LED backlight","auto-dims between sales",""],
-      [0,24,15,"Display FPC","",""]
+      [0,27.5,15,"Display FPC","",""]
     ]},
    {name:"Touch glass",sub:"1.1 mm glass with touch sensor",draw:function(g){
-      slab(g,[-29,-60,29,23],18.8,1.1,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
-      var f=flat(g,19.9);for(var u=-26;u<=26;u+=6)el("path",{d:"M"+u+" -58V21",stroke:"rgba(170,230,245,.35)","stroke-width":.3},f);
-      el("path",{d:"M-24 18 L4 -56 L12 -56 L-16 18 Z",fill:"rgba(255,255,255,.3)"},f);
-      slab(g,[-6,23,6,28],18.2,.4,"#D8A84A");
+      slab(g,[-31,-63,31,27],18.8,1.1,"#CFE6EE",{op:.3,stroke:"rgba(160,210,225,.8)"});
+      var f=flat(g,19.9);for(var u=-28;u<=28;u+=6)el("path",{d:"M"+u+" -61V25",stroke:"rgba(170,230,245,.35)","stroke-width":.3},f);
+      el("path",{d:"M-27 22 L4 -60 L12 -60 L-19 22 Z",fill:"rgba(255,255,255,.3)"},f);
+      slab(g,[-6,27,6,29],18.2,.4,"#D8A84A");
     },calls:[
       [0,-20,19.9,"Capacitive touch glass","FT6336U, wet-finger mode","Keys on screen are 15 mm wide. Works with damp fingers; ✕ and ✓ are also physical for wet hands."],
       [0,-58,19.9,"Anti-glare etch","",""],
-      [0,25.5,18.6,"Touch FPC","6-pin I2C",""]
+      [0,28,18.6,"Touch FPC","6-pin I2C",""]
     ]},
    {name:"Keys and light pipe",sub:"two silicone keys, light bar diffuser",draw:function(g){
       slab(g,[-29,30,-7,43],16.6,3,"#D9631B",{top:"#E2722D"});slab(g,[-3,30,29,43],16.6,3,"#3E8E5A",{top:"#4A9C66"});
@@ -301,7 +301,7 @@ var MODELS={};
       [0,-62.7,19,"Light bar diffuser","peacock blue at rest",""]
     ]},
    {name:"Front shell",sub:"graphite, window, two key holes",draw:function(g){
-      frontShell(g,fp,19.9,2.1,[[-26,-57,26,20.5],[-29.6,29.4,-6.4,43.6],[-3.6,29.4,29.6,43.6]],function(f){A.rect(f,-12,-63.4,24,1.3,"#0B6E83",.6);A.text(f,0,54,"sealbox",2.8,"#77736C");for(var i=0;i<5;i++)A.rect(f,-8+i*3.6,59.5,1.4,3.2,"#1A1918",.7);});
+      frontShell(g,fp,19.9,2.1,[[-29.6,-61,29.6,26],[-29.6,29.4,-6.4,43.6],[-3.6,29.4,29.6,43.6]],function(f){A.rect(f,-12,-63.4,24,1.3,"#0B6E83",.6);A.text(f,0,54,"sealbox",2.8,"#77736C");for(var i=0;i<5;i++)A.rect(f,-8+i*3.6,59.5,1.4,3.2,"#1A1918",.7);});
     },calls:[
       [-33,-20,22,"Front shell","graphite PC + ABS",""],
       [0,-62.7,22,"Light bar","peacock blue at rest",""],

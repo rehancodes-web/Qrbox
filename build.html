@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=202611290100">
+<link rel="stylesheet" href="assets/site.css?v=202611290400">
 <style>.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:.92rem;background:var(--surface)}.toc a:hover{border-color:var(--ink-2)}h2[id],section[id]{scroll-margin-top:80px}</style>
 </head>
 <body>
@@ -24,7 +24,7 @@
   <section class="band" id="plan" style="padding-top:0"><div class="wrap">
     <div class="head"><h2>Build plan, in order</h2><p class="lede">Start with Mandi. It’s the cheapest, proves the whole payment loop, and Dukaan and Pro reuse its firmware and app.</p></div>
     <ol class="journey" style="list-style:none">
-      <li><span class="when">Weeks 1–2</span><span><span class="lane l-box">Breadboard</span></span><div><h3 style="font-size:1.05rem">Mandi on dev boards</h3><p>ESP32-C3 DevKitM-1, a 1.54" SSD1681 e-paper breakout, a 4×4 keypad on a resistor ladder, a MAX98357A breakout and speaker, a LiPo with a TP4056 board. Show a QR for a typed amount and play a voice clip.</p></div></li>
+      <li><span class="when">Weeks 1–2</span><span><span class="lane l-box">Breadboard</span></span><div><h3 style="font-size:1.05rem">Mandi on dev boards</h3><p>ESP32-C3 DevKitM-1, a 2.7" SSD1680 e-paper breakout, a 4×4 keypad on a resistor ladder, a MAX98357A breakout and speaker, a LiPo with a TP4056 board. Show a QR for a typed amount and play a voice clip.</p></div></li>
       <li><span class="when">Weeks 3–4</span><span><span class="lane l-you">App</span></span><div><h3 style="font-size:1.05rem">Android app, Solo tier</h3><p>Kotlin app: BLE pairing with numeric comparison, notification listener for your own UPI app, amount matching with the paise tag, signed PAID. Test with ₹1 payments to your own UPI ID.</p></div></li>
       <li><span class="when">Weeks 5–6</span><span><span class="lane l-npci">PCB v1</span></span><div><h3 style="font-size:1.05rem">First board and printed case</h3><p>2-layer board from a prototype fab with assembly, 3D-printed shell, cast silicone keypad from a 3D-printed mould. Ten units.</p></div></li>
       <li><span class="when">Weeks 7–8</span><span><span class="lane l-cust">Field pilot</span></span><div><h3 style="font-size:1.05rem">Ten vendors, two weeks</h3><p>Measure battery days, scan distance in sun, missed confirmations, and what vendors press by mistake. Fix the screens.</p></div></li>
@@ -37,7 +37,7 @@
     <div class="head"><h2>Block diagrams</h2></div>
     <div class="stack m-mandi"><h3><span class="swatch"></span>Mandi</h3><div class="blocks">
       <div class="blk core"><b>ESP32-C3-MINI-1</b><span>BLE 5, 4 MB flash, eFuse keys</span></div>
-      <div class="blk"><b>E-paper 1.54"</b><span>SPI, SSD1681, 24-pin FPC</span></div>
+      <div class="blk"><b>E-paper 2.7"</b><span>SPI, SSD1680, 24-pin FPC</span></div>
       <div class="blk"><b>16 keys</b><span>2 resistor ladders → 2 ADC pins</span></div>
       <div class="blk"><b>NS4168 + 1 W speaker</b><span>I2S, voice clips in flash</span></div>
       <div class="blk"><b>3 × WS2812</b><span>status + 2 night lamps</span></div>
@@ -46,7 +46,7 @@
     </div></div>
     <div class="stack m-dukaan" style="margin-top:22px"><h3><span class="swatch"></span>Dukaan</h3><div class="blocks">
       <div class="blk core"><b>ESP32-S3-WROOM-1</b><span>N8R2, Wi-Fi + Bluetooth LE</span></div>
-      <div class="blk"><b>3.5" IPS 320×480</b><span>SPI, ST7796, PWM backlight</span></div>
+      <div class="blk"><b>4" IPS 320×480</b><span>SPI, ST7796, PWM backlight</span></div>
       <div class="blk"><b>Capacitive touch</b><span>FT6336U, I2C + INT</span></div><div class="blk"><b>2 keys + volume</b><span>✕, ✓, vol + and −</span></div>
       <div class="blk"><b>NS4168 + 2 W</b><span>I2S</span></div>
       <div class="blk"><b>6 × WS2812</b><span>light bar</span></div>
@@ -70,7 +70,7 @@
     <div class="grid-3" style="align-items:start">
       <div class="panel m-mandi"><h3><span class="swatch"></span>Mandi · sells at ₹899</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
         <tr><td>ESP32-C3-MINI-1-N4</td><td class="r">140</td></tr>
-        <tr><td>1.54" e-paper 200×200 (SSD1681)</td><td class="r">230</td></tr>
+        <tr><td>2.7" e-paper 264×176 (SSD1680)</td><td class="r">230</td></tr>
         <tr><td>LiPo 803450 1,000 mAh + PCM</td><td class="r">85</td></tr>
         <tr><td>Silicone keypad, 16 keys, carbon pills</td><td class="r">28</td></tr>
         <tr><td>28 mm 1 W speaker + NS4168</td><td class="r">25</td></tr>
@@ -82,7 +82,7 @@
       </tbody><tfoot><tr><td>Total</td><td class="r">₹670</td></tr></tfoot></table></div></div>
       <div class="panel m-dukaan"><h3><span class="swatch"></span>Dukaan · sells at ₹1,999</h3><div class="tw" style="border:0"><table class="t compact" style="min-width:0"><tbody>
         <tr><td>ESP32-S3-WROOM-1-N8R2</td><td class="r">250</td></tr>
-        <tr><td>3.5" IPS 320×480 + capacitive touch</td><td class="r">420</td></tr>
+        <tr><td>4" IPS 320×480 + capacitive touch</td><td class="r">420</td></tr>
         <tr><td>LiPo 104060 3,000 mAh + PCM</td><td class="r">130</td></tr>
         <tr><td>Charger IC + 3.3 V LDO</td><td class="r">14</td></tr>
         <tr><td>36 mm 2 W speaker + NS4168</td><td class="r">37</td></tr>

@@ -252,7 +252,7 @@ pre.code{background:var(--sunk);border-radius:var(--r);padding:14px 16px;overflo
 
 /* demo controls */
 .demo{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.demo .dev-mandi{width:min(100%,300px)}.demo .dev-dukaan{width:min(100%,320px)}.demo .dev-pro{width:min(100%,420px)}
+.demo .dev-mandi{width:300px;max-width:100%}.demo .dev-dukaan{width:320px;max-width:100%}.demo .dev-pro{width:420px;max-width:100%}
 @media (max-width:900px){.demo{grid-template-columns:1fr}.demo .dev{margin:0 auto}}
 .voice{min-height:26px;font-size:.95rem;color:var(--ink-2);text-align:center;margin-top:12px}
 .controls{display:grid;gap:12px}

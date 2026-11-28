@@ -7,7 +7,7 @@
 <meta name="description" content="Industrial design plan for the SealBox family: diagnosis, principles, proportions, three directions and the screen system.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=202611290100">
+<link rel="stylesheet" href="assets/site.css?v=202611290400">
 <style>
 .board{background:#ECEEEC;border-radius:22px;padding:clamp(18px,3vw,36px);overflow-x:auto}
 :root[data-theme="dark"] .board{background:#1A2221}
@@ -41,7 +41,7 @@
       <ul>
         <li><strong>Look:</strong> direction A, the counter calculator. Dark matte graphite body, one accent per model on the light bar and the ✓ ring.</li>
         <li><strong>Mandi:</strong> 16 physical round keys in one conductive silicone sheet. It is the cheapest key at volume (no switches, the rubber pills short gold pads on the board) and it seals out rain. A printed membrane keypad is the fallback for the first pilot batch, since it needs no tooling.</li>
-        <li><strong>Dukaan:</strong> 3.5" capacitive touch screen with only ✕ and ✓ as physical keys. The touch panel adds about ₹120 but removes the ₹60 keypad and lets the screen carry Bill, Khata, 123 and Print.</li>
+        <li><strong>Dukaan:</strong> 4" capacitive touch screen with only ✕ and ✓ as physical keys. The touch panel adds about ₹120 but removes the ₹60 keypad and lets the screen carry Bill, Khata, 123 and Print.</li>
         <li><strong>Pro:</strong> 4" capacitive touch screen with ✕, Home and ✓ keys.</li>
         <li><strong>Radios:</strong> Mandi Bluetooth only. Dukaan Bluetooth and Wi-Fi. Pro Wi-Fi only, with no Ethernet and Bluetooth switched off.</li>
       </ul>
@@ -67,11 +67,11 @@
   </div></section>
 
   <section class="band band-sunk"><div class="wrap">
-    <div class="head"><h2>New proportions, from real parts</h2><p class="lede">Each body is now sized around its screen and keypad instead of the other way round. Mandi gets smaller and cheaper; Dukaan was first drawn with a portrait 2.8" screen and a keypad; the decision below moved it to a 3.5" touch screen.</p></div>
+    <div class="head"><h2>New proportions, from real parts</h2><p class="lede">Each body is now sized around its screen and keypad instead of the other way round. Mandi gets smaller and cheaper; Dukaan was first drawn with a portrait 2.8" screen and a keypad; the decision below moved it to a touch screen, now 4".</p></div>
     <div class="tw"><table class="t">
       <thead><tr><th>Model</th><th>Body (mm)</th><th>Screen</th><th>Screen share of face width</th><th>Keys</th><th>Change from v1</th></tr></thead>
       <tbody>
-        <tr><td><strong>Mandi</strong></td><td>72 × 122 × 20</td><td>1.54" e-paper, 200 × 200, window 34 mm</td><td>47% <span class="ev ev-d">derived</span> (was 29%)</td><td>16 round, 13 mm, 15.5 mm pitch</td><td>Calculator-size, fits a hand and a shirt pocket, less plastic</td></tr>
+        <tr><td><strong>Mandi</strong></td><td>72 × 122 × 20</td><td>2.7" e-paper, 264 × 176, window 59 × 40 mm</td><td>47% <span class="ev ev-d">derived</span> (was 29%)</td><td>16 round, 13 mm, 15.5 mm pitch</td><td>Calculator-size, fits a hand and a shirt pocket, less plastic</td></tr>
         <tr><td><strong>Dukaan</strong></td><td>100 × 168 × 22</td><td>2.8" IPS portrait, 240 × 320, window 46 × 60</td><td>46%</td><td>20 rounded-square, 17 mm</td><td>Portrait screen, cheaper panel (about ₹220 <span class="ev ev-a">assumed</span>)</td></tr>
         <tr><td><strong>Pro</strong></td><td>116 × 160 × 26</td><td>4" IPS touch, 480 × 480, under edge-to-edge glass</td><td>62% (active), 86% glass</td><td>3 hardware keys</td><td>Glass front, slimmer frame</td></tr>
       </tbody>
@@ -107,7 +107,7 @@
 <footer id="site-foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="assets/site.js?v=202611282130"></script>
-<script src="assets/device.js?v=202611290200"></script>
+<script src="assets/device.js?v=202611290400"></script>
 <script>
 (function(){
 var NS="http://www.w3.org/2000/svg", uid=0;
@@ -211,7 +211,7 @@ var board=document.getElementById("board");
 });
 /* screen system */
 var S={
-  mandi:{w:200,h:200,ep:true,name:"Mandi, 1.54\" e-paper, 200 × 200"},
+  mandi:{w:264,h:176,ep:true,name:"Mandi, 2.7\" e-paper, 264 × 176"},
   dukaan:{w:240,h:320,name:"Dukaan, 2.8\" IPS, 240 × 320"},
   pro:{w:480,h:480,name:"Pro, 4\" IPS touch, 480 × 480"}
 };

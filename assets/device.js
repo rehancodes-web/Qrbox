@@ -1,6 +1,6 @@
 /* SealBox simulators, design direction A (counter calculator).
    Mandi: Bluetooth only, 16 physical rubber keys, e-paper.
-   Dukaan: Bluetooth + Wi-Fi, 3.5" touch screen, 2 hardware keys.
+   Dukaan: Bluetooth + Wi-Fi, 4" touch screen, 2 hardware keys.
    Pro: Wi-Fi only, 4" touch screen, 3 hardware keys.
    SB.Device(el, model, {static, amount, controls, log, voice}) */
 (function(){
@@ -22,10 +22,10 @@ function bat(p){return '<svg viewBox="0 0 28 14"><rect x="1" y="1" width="23" he
 
 /* geometry in millimetres */
 var G={
-  mandi:{W:72,H:122,R:14,acc:"#E5A000",scr:[19,13,34,34],lbar:[24,4.4,24,1.3],lamp:[25,8.6,22,1.1],brand:55.6,
+  mandi:{W:72,H:122,R:14,acc:"#E5A000",scr:[7.35,12.6,57.3,38.2],lbar:[24,4.4,24,1.3],lamp:[25,8.6,22,1.1],brand:55.6,
     keys:(function(){var a=[],L=[["1","2","3","x"],["4","5","6","del"],["7","8","9","fp"],["voice","0","00","ok"]];for(var r=0;r<4;r++)for(var c=0;c<4;c++)a.push({k:L[r][c],x:6.45+c*15.5,y:59.7+r*14.6,w:12.6,h:12.6,shape:"round"});return a;})()},
-  dukaan:{W:78,H:134,R:15,acc:"#0B6E83",scr:[14.5,12,49,73.5],lbar:[27,4.2,24,1.3],brand:121,
-    keys:[{k:"x",x:10,y:97,w:22,h:13,shape:"pill"},{k:"ok",x:36,y:97,w:32,h:13,shape:"pill"}]},
+  dukaan:{W:78,H:134,R:15,acc:"#0B6E83",scr:[10.8,11.4,56.4,84.5],lbar:[27,4.2,24,1.3],brand:121,
+    keys:[{k:"x",x:10,y:101,w:22,h:13,shape:"pill"},{k:"ok",x:36,y:101,w:32,h:13,shape:"pill"}]},
   pro:{W:116,H:160,R:17,acc:"#3B3F9C",scr:[22,15,72,72],glass:[8,8,100,104],lbar:[42,3.4,32,1.2],brand:150,
     keys:[{k:"x",x:12,y:124,w:28,h:14,shape:"pill"},{k:"home",x:44,y:124,w:28,h:14,shape:"pill"},{k:"ok",x:76,y:124,w:28,h:14,shape:"pill"}]}
 };
@@ -118,7 +118,7 @@ SB.Device=function(root,model,opts){
   }
   function qrSvg(v){
     var uri="upi://pay?pa="+M.vpa+"&pn="+encodeURIComponent(M.payee)+"&am="+v.toFixed(2)+"&cu=INR&tr="+st.ref+"&tn="+encodeURIComponent("Bill "+st.bill);
-    var m=SB.qrMatrix(uri)||SB.fakeMatrix(33),n=m.length,qz=2,t=n+2*qz;
+    var m=SB.qrMatrix(uri)||SB.fakeMatrix(33),n=m.length,qz=1,t=n+2*qz;
     return '<svg viewBox="0 0 '+t+' '+t+'" role="img" aria-label="Demo UPI QR for ₹'+fmt(v)+'"><rect width="'+t+'" height="'+t+'" fill="'+(M.ep?"#E8E7DF":"#fff")+'"/><path fill="#111" d="'+SB.qrPath(m,qz,qz,n)+'"/></svg>';
   }
   function showQR(again){
