@@ -348,3 +348,11 @@ svg .td-layer{transition:opacity .25s}
 .blk b{font-size:.95rem}
 .blk span{font-size:.85rem;color:var(--ink-2)}
 .blk.core{border-color:var(--m,var(--ink));background:var(--m-soft,var(--sunk))}
+
+/* 3D teardown */
+.td-stage .td-3d{position:absolute;inset:0;display:block;cursor:grab;touch-action:none}
+.td-stage .td-3d.grab{cursor:grabbing}
+.td-stage svg{pointer-events:none}
+.td-views{position:absolute;top:12px;left:12px;display:flex;gap:4px;flex-wrap:wrap;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px}
+.td-views button{font:600 .85rem/1 var(--f-body);border:0;background:transparent;color:var(--ink-2);padding:8px 11px;border-radius:999px;cursor:pointer;min-height:32px}
+.td-views button:hover{color:var(--ink);background:var(--sunk)}

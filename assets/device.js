@@ -118,7 +118,7 @@ SB.Device=function(root,model,opts){
   }
   function qrSvg(v){
     var uri="upi://pay?pa="+M.vpa+"&pn="+encodeURIComponent(M.payee)+"&am="+v.toFixed(2)+"&cu=INR&tr="+st.ref+"&tn="+encodeURIComponent("Bill "+st.bill);
-    var m=SB.qrMatrix(uri)||SB.fakeMatrix(33),n=m.length,qz=3,t=n+2*qz;
+    var m=SB.qrMatrix(uri)||SB.fakeMatrix(33),n=m.length,qz=2,t=n+2*qz;
     return '<svg viewBox="0 0 '+t+' '+t+'" role="img" aria-label="Demo UPI QR for ₹'+fmt(v)+'"><rect width="'+t+'" height="'+t+'" fill="'+(M.ep?"#E8E7DF":"#fff")+'"/><path fill="#111" d="'+SB.qrPath(m,qz,qz,n)+'"/></svg>';
   }
   function showQR(again){

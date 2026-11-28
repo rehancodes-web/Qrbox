@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SealBox Teardown</title>
-<meta name="description" content="Scroll to take each SealBox model apart, layer by layer, with every part numbered and explained.">
+<meta name="description" content="Turn each SealBox model in 3D, then scroll to take it apart, layer by layer, with every part numbered and explained.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&family=Mukta:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=202611282300">
+<link rel="stylesheet" href="assets/site.css?v=202611290100">
 </head>
 <body>
 <header id="site-head"></header>
 <main>
   <section class="page-hero" style="padding-bottom:28px"><div class="wrap">
     <span class="kicker">Inside the box</span>
-    <h1>Scroll to take it apart</h1>
-    <p class="lede">Use your mouse wheel or trackpad. Scrolling down separates the box into its layers and labels every part, one layer at a time. Scrolling up puts it back together. Pick a model first.</p>
+    <h1>Turn it over, then take it apart</h1>
+    <p class="lede">Drag the box to turn it any way you like and see the back and every side. Scrolling down separates the box into its layers and labels every part, one layer at a time. Scrolling up puts it back together. Pick a model first.</p>
     <div class="td-tabs" role="group" aria-label="Model" style="margin-top:22px">
       <button type="button" data-m="mandi" class="m-mandi"><span class="swatch"></span>Mandi</button>
       <button type="button" data-m="dukaan" class="m-dukaan"><span class="swatch"></span>Dukaan</button>
@@ -28,8 +28,9 @@
   <section class="scrub" id="scrub">
     <div class="scrub-sticky">
       <div class="td-stage">
-        <svg id="td" role="img" aria-label="Exploded isometric drawing of the selected SealBox model"></svg>
-        <div class="td-hud"><span class="prog"><i id="bar"></i></span><span class="hint">Scroll ↓ to open · ↑ to close</span></div>
+        <svg id="td" role="img" aria-label="3D model of the selected SealBox, drag to turn"></svg>
+        <div class="td-hud"><span class="prog"><i id="bar"></i></span><span class="hint">Drag to turn · scroll ↓ to open</span></div>
+        <div class="td-views" id="views" role="group" aria-label="Turn to a side"><button type="button" data-view="front">Front</button><button type="button" data-view="back">Back</button><button type="button" data-view="left">Left</button><button type="button" data-view="right">Right</button><button type="button" data-view="top">Top</button><button type="button" data-view="bottom">Bottom</button><button type="button" data-view="reset" aria-label="Reset view">↺</button></div>
       </div>
       <aside class="td-panel" id="panel" aria-live="polite"></aside>
     </div>
@@ -43,19 +44,20 @@
 </main>
 <footer id="site-foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="assets/site.js?v=202611282130"></script>
-<script src="assets/teardown.js?v=202611282130"></script>
+<script src="assets/teardown.js?v=202611290200"></script>
 <script>
 (function(){
   var sec=document.getElementById("scrub");
-  var td=SB.Teardown({svg:document.getElementById("td"),panel:document.getElementById("panel"),section:sec,bar:document.getElementById("bar")});
+  var td=SB.Teardown({svg:document.getElementById("td"),panel:document.getElementById("panel"),section:sec,bar:document.getElementById("bar"),views:document.getElementById("views")});
   var tabs=document.querySelectorAll(".td-tabs button");
   function pick(name){
     if(!SB.TeardownModels[name])name="mandi";
     tabs.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===name));});
     var M=SB.TeardownModels[name];
     sec.style.height=((M.layers.length+3)*85+100)+"vh";
-    td.load(name);
+    (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){td.load(name);});
     document.getElementById("count").textContent="SealBox "+M.name+": "+M.layers.length+" layers, "+td.count(name)+" labelled parts, "+M.dims+".";
     if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);
   }
