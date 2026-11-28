@@ -1,0 +1,1275 @@
+<title>SealBox UPI Counter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Mukta:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a working counter. Live device first, then a sticky teardown, then the paperwork a buyer checks. */
+:root{
+  --paper:#EEF2EF; --paper-2:#E1E8E3; --card:#FBFCFB; --ink:#13272B; --ink-2:#44595D; --line:#C3CFC9;
+  --accent:#D9960A; --accent-ink:#835600; --teal:#0E5F5A; --teal-soft:#D3E6E2;
+  --ok:#1C7F47; --ok-soft:#D7EEDF; --warn:#A86A00; --warn-soft:#F6E7C8; --bad:#B0302A; --bad-soft:#F5DAD7; --info:#245F9E;
+  --stage:#0F2327; --stage-2:#183439; --stage-line:#2C4D52; --stage-fg:#E2EEEA; --stage-dim:#8FA9A5;
+  --dev:#1B2A2D; --dev-2:#26383C; --dev-edge:#0C1517; --scr:#081113; --scr-fg:#EAF4F1;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Mukta","Noto Sans Devanagari",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0C1A1C; --paper-2:#112427; --card:#132A2E; --ink:#E3ECE8; --ink-2:#A4B7B2; --line:#2A4447;
+  --accent:#F0B232; --accent-ink:#F3BE52; --teal:#62C3B8; --teal-soft:#16393A;
+  --ok:#4FC27F; --ok-soft:#14352A; --warn:#F0B232; --warn-soft:#3A2E12; --bad:#F27A70; --bad-soft:#3E1D1B; --info:#7FB2EA;
+  --stage:#081619; --stage-2:#102A2E; --stage-line:#24464A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0C1A1C; --paper-2:#112427; --card:#132A2E; --ink:#E3ECE8; --ink-2:#A4B7B2; --line:#2A4447;
+  --accent:#F0B232; --accent-ink:#F3BE52; --teal:#62C3B8; --teal-soft:#16393A;
+  --ok:#4FC27F; --ok-soft:#14352A; --warn:#F0B232; --warn-soft:#3A2E12; --bad:#F27A70; --bad-soft:#3E1D1B; --info:#7FB2EA;
+  --stage:#081619; --stage-2:#102A2E; --stage-line:#24464A; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 var(--f-body);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.05}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:800;font-stretch:78%;letter-spacing:-.01em}
+h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:780;font-stretch:80%}
+h3{font-size:1.2rem;font-weight:700;font-stretch:92%;line-height:1.2}
+p{margin:0}
+a{color:var(--teal)}
+.mono{font-family:var(--f-mono);font-size:.86em}
+.eyebrow{font:600 .78rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+.lede{font-size:1.15rem;color:var(--ink-2);max-width:62ch}
+section.band{padding-block:clamp(56px,8vw,104px)}
+.band-alt{background:var(--paper-2)}
+.sec-head{display:grid;gap:14px;margin-bottom:36px;max-width:820px}
+.tag{display:inline-block;font:600 .66rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:3px;vertical-align:2px;border:1px solid currentColor}
+.t-rep{color:var(--teal)} .t-ass{color:var(--accent-ink)} .t-der{color:var(--info)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.15rem/1 var(--f-display);font-stretch:90%;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand-mark{width:26px;height:26px;border-radius:6px;background:var(--ink);position:relative;flex:none}
+.brand-mark::after{content:"";position:absolute;left:5px;right:5px;top:4px;height:3px;border-radius:2px;background:var(--accent)}
+.navlinks{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;font-size:.95rem;flex:1;min-width:0}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.navlinks a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 1rem/1 var(--f-body);padding:12px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{padding:9px 13px;font-size:.92rem}
+@media (max-width:760px){.topbar .btn{display:none}.navlinks{gap:14px;font-size:.9rem}}
+
+/* hero */
+.hero{padding-block:clamp(36px,6vw,72px) clamp(48px,7vw,88px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(28px,5vw,64px);align-items:center}
+.hero-copy{display:grid;gap:22px;min-width:0}
+.hero-points{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.hero-points li{display:flex;gap:12px;align-items:flex-start}
+.hero-points b{font-weight:700}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:9px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.status-note{font-size:.9rem;color:var(--ink-2);border-left:3px solid var(--accent);padding-left:12px}
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr}}
+
+/* device (front view) */
+.demo{display:grid;gap:14px;min-width:0}
+.device{position:relative;width:min(100%,400px);aspect-ratio:1/1.18;margin:0 auto;background:linear-gradient(160deg,var(--dev-2),var(--dev) 55%);border-radius:28px;padding:7% 7% 0;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 2px var(--dev-edge),0 30px 60px -28px rgba(10,30,30,.55);display:flex;flex-direction:column;gap:5%}
+.lightbar{position:absolute;top:2.6%;left:22%;right:22%;height:5px;border-radius:5px;background:#3C4E52;transition:background .3s,box-shadow .3s}
+.lightbar.s-wait{background:#4FB3C9;box-shadow:0 0 14px #4FB3C9;animation:pulse 1.6s ease-in-out infinite}
+.lightbar.s-ok{background:#38D17A;box-shadow:0 0 18px #38D17A}
+.lightbar.s-warn{background:#F2B02E;box-shadow:0 0 16px #F2B02E;animation:pulse 1s ease-in-out infinite}
+.lightbar.s-bad{background:#F0544A;box-shadow:0 0 16px #F0544A}
+.lightbar.s-pair{background:#6E8BFF;box-shadow:0 0 14px #6E8BFF}
+@keyframes pulse{50%{opacity:.45}}
+.screen{position:relative;aspect-ratio:1/1;width:100%;background:var(--scr);border-radius:10px;box-shadow:0 0 0 3px #050A0B,0 0 0 4px #2F4246;overflow:hidden;color:var(--scr-fg);font-family:var(--f-body);container-type:inline-size}
+.chin{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6%;padding:0 4% 6%}
+.hwbtn{flex:1;aspect-ratio:2.1/1;border-radius:12px;border:0;background:#33474B;color:#E8F1EE;font:700 clamp(.8rem,3.4vw,1rem)/1 var(--f-display);box-shadow:0 3px 0 #0E1A1C,0 0 0 1px #46595D inset;cursor:pointer;display:grid;place-items:center;gap:2px;padding:4px}
+.hwbtn small{font:500 .62rem/1 var(--f-body);opacity:.75}
+.hwbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0E1A1C}
+.hwbtn.ok{background:#1E6B45}
+.hwbtn.no{background:#7A2B27}
+.hwbtn:disabled{opacity:.4;cursor:not-allowed}
+.chin{padding-bottom:9%!important}
+.devlabel{position:absolute;bottom:2.6%;left:0;right:0;text-align:center;font:600 .62rem/1 var(--f-mono);letter-spacing:.2em;color:#6F8589}
+/* screen views */
+.view{position:absolute;inset:0;display:flex;flex-direction:column;padding:6cqw}
+.sc-top{display:flex;justify-content:space-between;align-items:center;font:500 4.2cqw/1 var(--f-mono);color:#8FB0AA}
+.badge{display:inline-flex;align-items:center;gap:1.5cqw}
+.badge i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:#38D17A;display:inline-block}
+.badge.off i{background:#F0544A}
+.amt{font:800 15cqw/1 var(--f-display);font-stretch:80%;text-align:right;margin:4cqw 0 2cqw;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.amt .cur{color:#8FB0AA;margin-right:2cqw;font-weight:600}
+.hint{font-size:4.4cqw;color:#9DB9B3;text-align:right;min-height:5cqw}
+.keys{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw;margin-top:3cqw}
+.key{border:0;border-radius:2.4cqw;background:#18292C;color:var(--scr-fg);font:700 7.4cqw/1 var(--f-display);cursor:pointer;box-shadow:0 0 0 1px #2A4044 inset}
+.key:active{background:#24403F}
+.qrwrap{display:flex;gap:4cqw;align-items:center;flex:1;min-height:0}
+.qrbox{background:#fff;border-radius:2cqw;padding:2cqw;width:58cqw;height:58cqw;flex:none;position:relative}
+.qrbox svg{width:100%;height:100%;display:block}
+.demo-wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.demo-wm span{transform:rotate(-28deg);font:800 6cqw/1 var(--f-display);color:rgba(176,48,42,.82);background:rgba(255,255,255,.78);padding:1cqw 2cqw;border:.5cqw solid rgba(176,48,42,.82);letter-spacing:.06em}
+.qrside{display:grid;gap:2.6cqw;min-width:0}
+.qrside .big{font:800 9.6cqw/1 var(--f-display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.qrside .lab{font:500 3.6cqw/1.2 var(--f-mono);color:#8FB0AA;text-transform:uppercase;letter-spacing:.06em}
+.qrside .val{font-size:4.6cqw;line-height:1.15;word-break:break-word}
+.qrfoot{display:flex;justify-content:space-between;align-items:center;margin-top:3cqw;font-size:4.4cqw;color:#BFD6D0}
+.spin{width:4cqw;height:4cqw;border-radius:50%;border:.8cqw solid #2E4A4C;border-top-color:#4FB3C9;animation:rot 1s linear infinite;display:inline-block;vertical-align:-.6cqw;margin-right:1.4cqw}
+@keyframes rot{to{transform:rotate(360deg)}}
+.full{justify-content:center;align-items:center;text-align:center;gap:3cqw}
+.full .glyph{width:24cqw;height:24cqw;border-radius:50%;display:grid;place-items:center}
+.full .glyph svg{width:13cqw;height:13cqw}
+.full .t1{font:800 12cqw/1 var(--f-display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.full .t2{font-size:5.2cqw;line-height:1.25;max-width:80cqw}
+.full .t3{font:500 3.8cqw/1.3 var(--f-mono);color:#A8C3BD}
+.v-ok{background:#0E3A24}.v-ok .glyph{background:#38D17A;color:#062213}
+.v-bad{background:#3B1411}.v-bad .glyph{background:#F0544A;color:#2A0806}
+.v-warn{background:#3A2A08}.v-warn .glyph{background:#F2B02E;color:#2B1D00}
+.pend-steps{display:grid;gap:1.6cqw;font:500 3.8cqw/1.25 var(--f-mono);text-align:left;width:84cqw;margin-top:1cqw}
+.pend-steps div{display:flex;gap:2cqw;opacity:.45}
+.pend-steps div.on{opacity:1}
+.pend-steps b{color:#F2B02E;min-width:12cqw;font-weight:600}
+.fp .big{font:800 13cqw/1 var(--f-display);font-stretch:78%;font-variant-numeric:tabular-nums}
+.fp .num{font:700 9.4cqw/1.05 var(--f-mono);letter-spacing:.02em;margin:2cqw 0}
+.fp p{font-size:4.6cqw;line-height:1.3;color:#C8DDD7}
+.toast{position:absolute;left:4cqw;right:4cqw;bottom:4cqw;padding:3cqw;border-radius:2cqw;font-size:4.2cqw;line-height:1.3;background:#5A1814;color:#FFE4E1;box-shadow:0 0 0 1px #A2372F;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast.info{background:#173A44;color:#DDF2F7;box-shadow:0 0 0 1px #2E6B7A}
+.voice{display:flex;align-items:center;gap:10px;justify-content:center;font-size:.95rem;color:var(--ink-2);min-height:28px;text-align:center}
+.voice svg{flex:none}
+.sim{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.sim-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sim-head b{font-family:var(--f-display);font-stretch:90%}
+.sim-head small{color:var(--ink-2)}
+.sim-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.sbtn{font:500 .92rem/1.2 var(--f-body);text-align:left;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center}
+.sbtn:hover:not(:disabled){border-color:var(--ink-2)}
+.sbtn:disabled{opacity:.42;cursor:not-allowed}
+.sbtn i{width:9px;height:9px;border-radius:50%;flex:none}
+.sim-log{font:400 .8rem/1.45 var(--f-mono);color:var(--ink-2);background:var(--paper);border-radius:8px;padding:9px 11px;max-height:120px;overflow:auto;margin:0;white-space:pre-wrap}
+
+/* segments */
+.seg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.seg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:8px;align-content:start}
+.seg .who{font:600 .75rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.seg p{color:var(--ink-2);font-size:.98rem}
+
+/* teardown */
+.tear{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);height:calc(100vh - 90px);max-height:820px;background:radial-gradient(120% 90% at 40% 30%,var(--stage-2),var(--stage));border-radius:16px;overflow:hidden;color:var(--stage-fg);display:flex;flex-direction:column}
+.stage svg{flex:1;min-height:0;width:100%;display:block}
+.stage-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--stage-line);font:500 .8rem/1.3 var(--f-mono);color:var(--stage-dim)}
+.stage-bar b{color:var(--stage-fg);font-weight:600}
+.stage-ctl{display:flex;gap:6px}
+.stage-ctl button{font:600 .78rem/1 var(--f-mono);background:transparent;color:var(--stage-fg);border:1px solid var(--stage-line);border-radius:6px;padding:7px 9px;cursor:pointer}
+.stage-ctl button[aria-pressed="true"]{background:var(--stage-fg);color:var(--stage)}
+.steps{display:grid;gap:0;padding-bottom:30vh}
+.step{min-height:78vh;display:flex;align-items:center}
+.step:first-child{min-height:60vh}
+.step-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px;transition:border-color .3s,box-shadow .3s;width:100%}
+.step.on .step-card{border-color:var(--teal);box-shadow:0 10px 30px -18px rgba(14,95,90,.5)}
+.step-num{font:600 .75rem/1 var(--f-mono);color:var(--accent-ink);letter-spacing:.1em}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem;margin:0}
+.spec dt{font:600 .74rem/1.5 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding-top:2px}
+.spec dd{margin:0}
+.why{font-size:.95rem;color:var(--ink-2);border-left:3px solid var(--teal);padding-left:12px}
+svg .face-l{filter:brightness(.78)} svg .face-r{filter:brightness(.62)}
+svg .lbl{font:600 23px var(--f-mono);fill:var(--stage-fg)}
+svg .lbl-sub{font:400 15px var(--f-mono);fill:var(--stage-dim)}
+svg .pin circle{fill:var(--accent)} svg .pin text{font:700 15px var(--f-mono);fill:#1A1200;text-anchor:middle;dominant-baseline:central}
+svg .lead{stroke:var(--stage-dim);stroke-width:1;stroke-dasharray:3 3;fill:none}
+.layer{cursor:pointer;transition:opacity .35s}
+.layer.dim{opacity:.18}
+.layer.hi .outline{stroke:var(--accent);stroke-width:2.2}
+@media (max-width:900px){
+  .tear{grid-template-columns:1fr}
+  .stage{top:calc(env(safe-area-inset-top,0px) + 62px);height:44vh;z-index:5;border-radius:12px}
+  .steps{padding-bottom:20vh}
+  .step{min-height:75vh;align-items:flex-start;padding-top:2vh}
+  svg .lbl,svg .lbl-sub,svg .lead{display:none}
+  svg .pin text{font-size:22px}
+}
+.bom{width:100%;border-collapse:collapse;font-size:.92rem}
+.bom th,.bom td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.bom td:last-child,.bom th:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bom tfoot td{font-weight:700;border-bottom:0}
+
+/* generic tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem;min-width:760px}
+table.t th,table.t td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+table.t thead th{font:600 .75rem/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);background:var(--paper-2);position:sticky;top:0}
+table.t tbody tr:last-child td{border-bottom:0}
+table.t td:first-child{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 .78rem/1 var(--f-mono);padding:5px 8px;border-radius:20px;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-info{background:var(--teal-soft);color:var(--teal)}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--bad);font-weight:700} .meh{color:var(--warn);font-weight:700}
+td.us{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+
+/* journey */
+.tier-switch{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--card);gap:4px;flex-wrap:wrap}
+.tier-switch button{font:600 .95rem/1 var(--f-body);border:0;background:transparent;color:var(--ink-2);padding:10px 14px;border-radius:7px;cursor:pointer}
+.tier-switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.journey{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0;position:relative}
+.journey li{display:grid;grid-template-columns:92px 190px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.journey li:last-child{border-bottom:1px solid var(--line)}
+.journey .when{font:600 .85rem/1.3 var(--f-mono);color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.lane{font:600 .78rem/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-radius:6px;display:inline-block}
+.l-box{background:var(--ink);color:var(--paper)} .l-cust{background:var(--teal-soft);color:var(--teal)} .l-bank{background:var(--paper-2);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset} .l-npci{background:var(--warn-soft);color:var(--warn)} .l-you{background:var(--ok-soft);color:var(--ok)}
+.journey h3{font-size:1.05rem;margin-bottom:4px}
+.journey p{color:var(--ink-2);font-size:.97rem}
+.journey li.play{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+@media (max-width:760px){.journey li{grid-template-columns:1fr;gap:6px}}
+
+/* states gallery */
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.st{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
+.st-scr{aspect-ratio:16/10;display:grid;place-items:center;text-align:center;padding:12px;color:#EAF4F1;font-family:var(--f-display);position:relative}
+.st-scr b{display:block;font-size:1.4rem;font-weight:800;font-stretch:82%;line-height:1.05}
+.st-scr span{font:500 .78rem/1.3 var(--f-body);opacity:.85}
+.st-scr::before{content:"";position:absolute;top:8px;left:30%;right:30%;height:4px;border-radius:4px;background:var(--bar)}
+.st-body{padding:12px 14px;display:grid;gap:6px;font-size:.93rem}
+.st-body p{color:var(--ink-2)}
+.st-body .say{font-size:.86rem;color:var(--ink)}
+
+/* threats */
+.threats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.thr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:8px;align-content:start}
+.thr .atk{font:600 .74rem/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--bad)}
+.thr .def{font:600 .74rem/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ok)}
+.thr p{color:var(--ink-2);font-size:.96rem}
+
+/* two col */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px);display:grid;gap:14px;align-content:start}
+.panel ul,.panel ol{margin:0;padding-left:1.2em;display:grid;gap:6px;color:var(--ink-2)}
+.panel li b{color:var(--ink)}
+.callout{border-radius:10px;padding:14px 16px;font-size:.96rem}
+.c-warn{background:var(--warn-soft);color:var(--ink)} .c-info{background:var(--teal-soft);color:var(--ink)}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.feat > div{background:var(--card);padding:20px;display:grid;gap:8px;align-content:start}
+.feat p{color:var(--ink-2);font-size:.96rem}
+
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.price{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:14px;align-content:start}
+.price.feature{border:2px solid var(--teal)}
+.price .amt2{font:800 2.4rem/1 var(--f-display);font-stretch:82%}
+.price .amt2 small{font:500 .95rem var(--f-body);color:var(--ink-2)}
+.price ul{margin:0;padding-left:1.1em;display:grid;gap:6px;color:var(--ink-2);font-size:.96rem}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:end;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.calc label{display:grid;gap:6px;font-size:.9rem;color:var(--ink-2)}
+.calc input,.calc select{font:500 1rem var(--f-body);padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+.calc output{font:700 1.15rem/1.3 var(--f-display);font-stretch:90%}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:900px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 18px}
+.faq summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font:600 1.3rem/1 var(--f-mono);color:var(--teal)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 16px;color:var(--ink-2)}
+.src{font-size:.88rem;color:var(--ink-2);columns:2 340px;column-gap:32px;padding-left:1.2em;margin:0}
+.src li{break-inside:avoid;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding-block:32px;font-size:.9rem;color:var(--ink-2)}
+.pilot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.pilot{grid-template-columns:1fr}}
+.copybox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.copybox code{font:500 .95rem var(--f-mono);background:var(--paper-2);padding:8px 10px;border-radius:6px}
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>SealBox</a>
+    <nav class="navlinks" aria-label="Sections">
+      <a href="#inside">Inside the box</a>
+      <a href="#journey">When someone pays</a>
+      <a href="#states">Foolproof screens</a>
+      <a href="#security">Security</a>
+      <a href="#feature-phones">Nokia phones</a>
+      <a href="#msme">For businesses</a>
+      <a href="#compare">Compare</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn sm" href="#pilot">Book a pilot</a>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">UPI counter box for MSMEs · Bluetooth · no SIM, no Wi-Fi</span>
+      <h1>Type the amount. Show the QR. Know it's paid.</h1>
+      <p class="lede">SealBox is a square counter box. You type the bill amount, it shows a UPI QR with that amount locked in, and it turns green only when your bank has really confirmed the money. Fake screenshots and fake "payment received" sounds can't fool it.</p>
+      <ul class="hero-points">
+        <li><span class="dot" style="background:var(--ok)"></span><span><b>No monthly rent.</b> The box has no SIM card and no Wi-Fi. It pairs with your phone over Bluetooth.</span></li>
+        <li><span class="dot" style="background:var(--teal)"></span><span><b>Green only for real money.</b> Your phone sends the box a signed confirmation for that exact sale. Nothing else turns it green.</span></li>
+        <li><span class="dot" style="background:var(--accent)"></span><span><b>Works with feature phones.</b> One button shows your number in big digits for customers who pay with UPI 123PAY on a Nokia-type phone.</span></li>
+      </ul>
+      <div class="hero-cta">
+        <a class="btn" href="#pricing">See pricing</a>
+        <a class="btn ghost" href="#inside">Look inside the box</a>
+      </div>
+      <p class="status-note">Prototype stage. The box on this page is a working software model with a demo QR that cannot receive money. Hardware drawings are design renders, not photos.</p>
+    </div>
+
+    <div class="demo" aria-label="Interactive SealBox demo">
+      <div class="device" id="device">
+        <div class="lightbar" id="lightbar" aria-hidden="true"></div>
+        <div class="screen" id="screen" role="region" aria-live="polite" aria-label="Box screen"></div>
+        <div class="chin">
+          <button class="hwbtn no" id="hwCancel" type="button" aria-label="Cancel">✕<small>Cancel</small></button>
+          <button class="hwbtn" id="hwMode" type="button" aria-label="Feature phone mode">123<small>Number</small></button>
+          <button class="hwbtn ok" id="hwOk" type="button" aria-label="Show QR">✓<small>Show QR</small></button>
+        </div>
+        <div class="devlabel">SEALBOX · S1</div>
+      </div>
+      <div class="voice" id="voice" aria-live="polite"></div>
+      <div class="sim">
+        <div class="sim-head"><b>Try what happens next</b><small>Type an amount on the box, press ✓, then pick an event.</small></div>
+        <div class="sim-btns">
+          <button class="sbtn" id="evPay" type="button"><i style="background:var(--ok)"></i>Customer pays</button>
+          <button class="sbtn" id="evFail" type="button"><i style="background:var(--bad)"></i>Payment fails</button>
+          <button class="sbtn" id="evSlow" type="button"><i style="background:var(--warn)"></i>Bank is slow</button>
+          <button class="sbtn" id="evShot" type="button"><i style="background:var(--bad)"></i>Customer shows a screenshot</button>
+          <button class="sbtn" id="evFake" type="button"><i style="background:var(--bad)"></i>Fake Bluetooth "PAID"</button>
+          <button class="sbtn" id="evPhone" type="button"><i style="background:var(--info)"></i>Phone walks away</button>
+        </div>
+        <pre class="sim-log" id="simlog" aria-live="polite">Box ready. Type an amount.</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="band band-alt" id="who">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Built for Indian MSMEs</span>
+      <h2>One box per counter, whatever you sell</h2>
+      <p class="lede">Micro, small and medium businesses take most of India's UPI payments at a counter. They need the amount fixed, the payment confirmed, and the day's total matched with their bills.</p>
+    </div>
+    <div class="seg-grid">
+      <div class="seg"><span class="who">Kirana and general stores</span><h3>Bill number on every payment</h3><p>Each QR carries the bill number, so the evening total matches your bill book without guessing which ₹120 was which.</p></div>
+      <div class="seg"><span class="who">Restaurants, dhabas, cafés</span><h3>A box per table or counter</h3><p>Staff phones can confirm payments for a box. Only the owner's phone can change the payee or give refunds.</p></div>
+      <div class="seg"><span class="who">Pharmacies and clinics</span><h3>Large amounts without mistakes</h3><p>The amount is locked into the QR, so a ₹1,840 bill can't be paid as ₹184 by a slip of the customer's thumb.</p></div>
+      <div class="seg"><span class="who">Wholesalers and mandi traders</span><h3>Busy, noisy, outdoors</h3><p>Light bar visible across the stall, loud voice confirmation, splash-proof body, two-day battery target, physical buttons that work with wet hands.</p></div>
+      <div class="seg"><span class="who">Service businesses</span><h3>Salons, repair shops, tutors</h3><p>Put the box on the desk. The customer scans and pays the amount you typed. No one types a number into their own phone.</p></div>
+      <div class="seg"><span class="who">Street vendors (micro tier)</span><h3>Personal UPI ID, no merchant account</h3><p>The Solo tier works with the UPI ID you already have and stays in the small-merchant category. See the two tiers below.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TEARDOWN -->
+<section class="band" id="inside">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Teardown · scroll to take it apart</span>
+      <h2>Inside the box, layer by layer</h2>
+      <p class="lede">Scroll down and the box separates into its seven layers. Tap any layer in the drawing to select it. Every part is labelled with what it is, what it's made of and why it's there.</p>
+    </div>
+    <div class="tear">
+      <div class="stage" id="stage">
+        <svg id="iso" viewBox="0 0 1000 1040" role="img" aria-label="Exploded isometric drawing of the SealBox showing seven layers"></svg>
+        <div class="stage-bar">
+          <span id="stageLabel"><b>Assembled</b> · 124 × 124 × 20 mm</span>
+          <span class="stage-ctl">
+            <button type="button" id="btnAsm" aria-pressed="true">Closed</button>
+            <button type="button" id="btnExp" aria-pressed="false">Open</button>
+          </span>
+        </div>
+      </div>
+      <div class="steps" id="steps">
+        <div class="step" data-step="0"><div class="step-card">
+          <span class="step-num">THE WHOLE BOX</span>
+          <h3>A square box that sits on the counter</h3>
+          <p>124 mm square, 20 mm thick, about the size of a coaster stack. The square screen faces the customer. Three hardware buttons sit below it. A light bar on the top edge shows the payment state from across the shop.</p>
+          <dl class="spec"><dt>Size</dt><dd>124 × 124 × 20 mm</dd><dt>Weight</dt><dd>≈ 290 g with batteries <span class="tag t-ass">assumed</span></dd><dt>Mounting</dt><dd>Fold-out stand, magnet plate or two screws</dd></dl>
+        </div></div>
+        <div class="step" data-step="1"><div class="step-card">
+          <span class="step-num">SEVEN LAYERS</span>
+          <h3>Seven layers, one job</h3>
+          <p>Top to bottom: front bezel, cover glass, touch film, square display, main board, battery and speaker, rear shell. Each one is replaceable without special tools except the tamper screws.</p>
+          <p class="why">The order matters for security. The secret key lives on the main board inside a separate secure chip, sealed behind tamper screws.</p>
+        </div></div>
+        <div class="step" data-step="2" data-layer="6"><div class="step-card">
+          <span class="step-num">LAYER 7 OF 7 · FRONT BEZEL</span>
+          <h3>Front bezel, buttons and light bar</h3>
+          <dl class="spec">
+            <dt>Material</dt><dd>PC + ABS blend, UV-stabilised for sun at the stall</dd>
+            <dt>Sealing</dt><dd>Silicone gasket all round, target IP54 (splash and dust) <span class="tag t-ass">target</span></dd>
+            <dt>Buttons</dt><dd>✕ Cancel · 123 Number mode · ✓ Show QR. Real switches that work with wet or gloved hands.</dd>
+            <dt>Light bar</dt><dd>RGB strip on the top edge: blue = waiting, green = paid, amber = checking, red = failed, violet = pairing</dd>
+          </dl>
+          <p class="why">Touch screens fail with wet fingers. Confirm and Cancel are physical so the two most important actions always work.</p>
+        </div></div>
+        <div class="step" data-step="3" data-layer="5"><div class="step-card">
+          <span class="step-num">LAYER 6 OF 7 · COVER GLASS</span>
+          <h3>Toughened, anti-glare cover glass</h3>
+          <dl class="spec">
+            <dt>Glass</dt><dd>1.8 mm chemically toughened, etched anti-glare surface, oil-resistant coating</dd>
+            <dt>Service</dt><dd>Replaceable from the front if it cracks</dd>
+          </dl>
+          <p class="why">Glare is the main reason customers can't scan a QR outdoors. Etched glass spreads reflections so the code stays readable at noon.</p>
+        </div></div>
+        <div class="step" data-step="4" data-layer="4"><div class="step-card">
+          <span class="step-num">LAYER 5 OF 7 · TOUCH FILM</span>
+          <h3>Capacitive touch with water rejection</h3>
+          <dl class="spec">
+            <dt>Type</dt><dd>Projected capacitive, GT911-class controller</dd>
+            <dt>Keys</dt><dd>On-screen keys about 18 mm wide, with a click sound on each press</dd>
+            <dt>Fallback</dt><dd>If the touch film fails, the amount can be sent from the phone app</dd>
+          </dl>
+        </div></div>
+        <div class="step" data-step="5" data-layer="3"><div class="step-card">
+          <span class="step-num">LAYER 4 OF 7 · DISPLAY</span>
+          <h3>4-inch square display</h3>
+          <dl class="spec">
+            <dt>Panel</dt><dd>4.0" IPS, 480 × 480 pixels, square</dd>
+            <dt>Brightness</dt><dd>600 nits or more for outdoor use <span class="tag t-ass">target</span></dd>
+            <dt>QR size</dt><dd>About 50 mm across. Scans from roughly 15–50 cm on common phones <span class="tag t-ass">to test</span></dd>
+            <dt>Always shown</dt><dd>Amount, payee name, bill number, sale reference</dd>
+          </dl>
+          <p class="why">The payee name never leaves the screen. If someone ever changed the UPI ID, the wrong name would be visible to you and to the customer.</p>
+        </div></div>
+        <div class="step" data-step="6" data-layer="2"><div class="step-card">
+          <span class="step-num">LAYER 3 OF 7 · MAIN BOARD</span>
+          <h3>Main board and secure chip</h3>
+          <dl class="spec">
+            <dt>Processor</dt><dd>ESP32-S3: dual core, Bluetooth LE 5, secure boot, flash encryption</dd>
+            <dt>Secure chip</dt><dd>ATECC608B-class secure element. Holds the pairing key; the key can't be read out.</dd>
+            <dt>Memory</dt><dd>8 MB PSRAM, 16 MB flash for screens, voice packs and the signed sales log</dd>
+            <dt>Other</dt><dd>Audio amplifier, real-time clock, USB-C, connector for display and touch</dd>
+            <dt>Updates</dt><dd>Firmware updates arrive through your phone over Bluetooth and must carry our signature</dd>
+          </dl>
+        </div></div>
+        <div class="step" data-step="7" data-layer="1"><div class="step-card">
+          <span class="step-num">LAYER 2 OF 7 · POWER AND SOUND</span>
+          <h3>Battery and speaker</h3>
+          <dl class="spec">
+            <dt>Battery</dt><dd>2 × 18650 Li-ion, 5,200 mAh total, protection circuit for overcharge, short and heat</dd>
+            <dt>Runtime</dt><dd>About two market days per charge <span class="tag t-ass">target</span></dd>
+            <dt>Charging</dt><dd>USB-C, any phone charger. Works while charging.</dd>
+            <dt>Speaker</dt><dd>2 W, loud enough for a busy counter. "₹40 received" in Hindi, English and regional languages <span class="tag t-ass">planned</span></dd>
+          </dl>
+        </div></div>
+        <div class="step" data-step="8" data-layer="0"><div class="step-card">
+          <span class="step-num">LAYER 1 OF 7 · REAR SHELL</span>
+          <h3>Rear shell with tamper screws</h3>
+          <dl class="spec">
+            <dt>Screws</dt><dd>Security Torx with a tamper-evident seal. Opening the box wipes the pairing key.</dd>
+            <dt>Mounting</dt><dd>Fold-out stand, steel plate for a magnet mount, two screw holes</dd>
+            <dt>Label</dt><dd>Serial number and a setup QR. The setup QR holds no payment details.</dd>
+          </dl>
+        </div></div>
+        <div class="step" data-step="9"><div class="step-card">
+          <span class="step-num">PARTS AND COST</span>
+          <h3>What it costs to build</h3>
+          <table class="bom">
+            <thead><tr><th>Part</th><th>Est. ₹</th></tr></thead>
+            <tbody>
+              <tr><td>ESP32-S3 module (16 MB flash, 8 MB PSRAM)</td><td>300–380</td></tr>
+              <tr><td>4" 480×480 IPS with touch</td><td>650–950</td></tr>
+              <tr><td>Secure element</td><td>60–90</td></tr>
+              <tr><td>2 × 18650 cells + protection + charger</td><td>220–320</td></tr>
+              <tr><td>Speaker, amplifier, light bar, switches</td><td>90–140</td></tr>
+              <tr><td>Glass, bezel, shell, gasket</td><td>180–300</td></tr>
+              <tr><td>PCB, assembly, test</td><td>150–250</td></tr>
+            </tbody>
+            <tfoot><tr><td>Total per box</td><td>₹1,650–2,430</td></tr></tfoot>
+          </table>
+          <p class="why">All prices are <span class="tag t-ass">assumed</span> small-batch estimates for 1,000 units, to be replaced with supplier quotes. The total is <span class="tag t-der">derived</span> from the rows.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPEC SHEET -->
+<section class="band band-alt" id="specs">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Spec sheet</span><h2>The numbers a buyer asks for</h2></div>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>Item</th><th>SealBox S1</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Connection to phone</td><td>Bluetooth LE 5, LE Secure Connections pairing</td><td>No SIM, no Wi-Fi in the box. One owner phone plus up to 3 staff phones.</td></tr>
+        <tr><td>Bluetooth range</td><td>About 10–30 m indoors</td><td><span class="tag t-ass">to test</span> Walls and metal shutters reduce it.</td></tr>
+        <tr><td>Payment types</td><td>Any UPI app that scans a QR; UPI 123PAY by mobile number or UPI ID</td><td>Standard UPI QR format (<span class="mono">upi://pay</span>).</td></tr>
+        <tr><td>Display</td><td>4.0" square IPS, 480 × 480</td><td>Brightness target 600+ nits</td></tr>
+        <tr><td>Input</td><td>Touch keypad + 3 hardware buttons</td><td>Amount can also come from the phone app or billing software</td></tr>
+        <tr><td>Largest amount</td><td>₹99,999.99 per QR</td><td>Your bank and the customer's bank may set lower limits</td></tr>
+        <tr><td>Battery</td><td>5,200 mAh, USB-C</td><td>About two days per charge <span class="tag t-ass">target</span></td></tr>
+        <tr><td>Body</td><td>124 × 124 × 20 mm, PC + ABS, IP54 target</td><td>Splash-proof, not waterproof</td></tr>
+        <tr><td>Security</td><td>Secure boot, flash encryption, secure element, signed firmware, tamper wipe</td><td>See the security section</td></tr>
+        <tr><td>Sales log</td><td>Last 20,000 sales stored on the box, signed</td><td>Synced to the app whenever the phone is near</td></tr>
+        <tr><td>Phone app</td><td>Android 8 or newer</td><td>iPhone version planned. Feature-phone owners use Row Mode or SMS mode (see below).</td></tr>
+        <tr><td>Languages</td><td>Hindi, English at launch; Kannada, Tamil, Telugu, Marathi, Bengali voice packs planned</td><td></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section class="band" id="journey">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Research · what actually happens</span>
+      <h2>What happens in the seconds after a customer scans</h2>
+      <p class="lede">A UPI payment passes through the customer's phone, the customer's bank, NPCI's switch and your bank before anything reaches the box. Here is each hop, and where SealBox fits.</p>
+      <div class="tier-switch" role="group" aria-label="Verification tier">
+        <button type="button" id="tierBiz" aria-pressed="true">Business tier (merchant account)</button>
+        <button type="button" id="tierSolo" aria-pressed="false">Solo tier (personal UPI ID)</button>
+      </div>
+      <div><button class="btn sm ghost" type="button" id="playJourney">▶ Play the journey</button></div>
+    </div>
+    <ol class="journey" id="journeyList"></ol>
+    <p style="margin-top:14px;font-size:.9rem;color:var(--ink-2)">Times are typical, not guaranteed <span class="tag t-ass">assumed</span>. NPCI cut the response time for UPI pay requests from 30 to 15 seconds in 2025 <span class="tag t-rep">reported</span>, so the slowest normal payments still finish well inside a customer's patience.</p>
+  </div>
+</section>
+
+<!-- OUTCOMES -->
+<section class="band band-alt" id="outcomes">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Every possible outcome</span>
+      <h2>Success, failure, and everything in between</h2>
+      <p class="lede">Most payments succeed in seconds. The rest fall into a few known cases, each with rules set by RBI and NPCI. SealBox tells you exactly what to do in each one.</p>
+    </div>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>What happened</th><th>Box shows</th><th>What you do</th><th>Rules and timelines</th></tr></thead>
+      <tbody>
+        <tr><td>Paid</td><td><span class="pill p-ok">Green · "₹40 received"</span></td><td>Hand over the goods.</td><td>The bank network returns a 12-digit UTR reference. The box stores it with the bill number.</td></tr>
+        <tr><td>Declined (wrong PIN, low balance, limit hit)</td><td><span class="pill p-bad">Red · "Not paid"</span></td><td>Ask the customer to try again or pay another way. No money left their account.</td><td>A declined payment is never debited.</td></tr>
+        <tr><td>Pending (bank slow or timed out)</td><td><span class="pill p-warn">Amber · "Checking with bank"</span></td><td>Don't hand over goods yet. For a regular customer, note their number and settle later.</td><td>Status checks: first after about 90 seconds, at most 3 within about 2 hours (NPCI, April 2025) <span class="tag t-rep">reported</span>. SealBox follows this schedule.</td></tr>
+        <tr><td>Customer debited, you never received it</td><td><span class="pill p-warn">Amber, then "Not received"</span></td><td>Tell the customer the money comes back on its own. Show them the reference on the box.</td><td>RBI's 2019 rules: auto-reversal by T+1 when the receiving account can't be credited, with ₹100 per day compensation for delay. A merchant-payment case is listed at T+5 <span class="tag t-rep">reported</span>. NPCI routes merchant cases through disputes.</td></tr>
+        <tr><td>Paid twice for one bill</td><td><span class="pill p-info">Blue · "Paid twice"</span></td><td>Refund the extra from the owner app.</td><td>SealBox spots it because both payments carry the same sale reference.</td></tr>
+        <tr><td>Wrong amount arrived</td><td><span class="pill p-warn">Amber · "Got ₹4, expected ₹40"</span></td><td>Ask for the balance, or refund and retry.</td><td>Happens only in Solo tier with apps that let the payer edit the amount.</td></tr>
+        <tr><td>You refund a customer</td><td><span class="pill p-info">Log entry</span></td><td>Owner app → sale → Refund, confirmed with your PIN.</td><td>Business tier uses the payment partner's refund. NPCI's UDIR system lets merchants refund in real time <span class="tag t-rep">reported</span>.</td></tr>
+        <tr><td>Customer raises a complaint</td><td><span class="pill p-info">Log entry</span></td><td>Share the sale record from the app: amount, time, UTR, bill number.</td><td>Chargebacks are now accepted or rejected automatically based on the bank's response in the next settlement cycle (NPCI OC 213, Feb 2025) <span class="tag t-rep">reported</span>.</td></tr>
+        <tr><td>Money reaches your bank</td><td>—</td><td>Check the settlement view in the app.</td><td>Business tier: payment aggregators must credit merchants by the next banking day, T+1 <span class="tag t-rep">reported</span>. Solo tier: instant, straight to your account.</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:14px;font-size:.9rem;color:var(--ink-2)">These timelines come from RBI and NPCI documents and news reports of them, listed under Sources. Some reports conflict on merchant refund timelines. Confirm with your bank or payment partner before quoting them to a customer.</p>
+  </div>
+</section>
+
+<!-- STATES -->
+<section class="band" id="states">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Foolproof by design</span>
+      <h2>Every screen says one thing, three ways</h2>
+      <p class="lede">Each state has its own colour, its own words and its own sound, so it works for someone who can't read the screen, can't hear over the crowd, or can't tell red from green. There's no menu to get lost in.</p>
+    </div>
+    <div class="states">
+      <div class="st"><div class="st-scr" style="background:#10262A;--bar:#3C4E52"><div><b>Enter amount</b><span>Keypad ready</span></div></div><div class="st-body"><span class="pill p-info">Ready</span><p>Light bar off. Only the keypad is active.</p><p class="say">Voice: none</p></div></div>
+      <div class="st"><div class="st-scr" style="background:#0F2C33;--bar:#4FB3C9"><div><b>₹40.00</b><span>Scan to pay · Sharma Kirana</span></div></div><div class="st-body"><span class="pill p-info">Waiting</span><p>Blue pulse. QR, amount, payee name and bill number on screen.</p><p class="say">Voice: "₹40 ka QR tayyar hai" / "QR for ₹40 is ready"</p></div></div>
+      <div class="st"><div class="st-scr" style="background:#0E3A24;--bar:#38D17A"><div><b>✓ ₹40 received</b><span>Confirmed by your bank</span></div></div><div class="st-body"><span class="pill p-ok">Paid</span><p>Solid green. Shown only after a signed confirmation for this exact sale.</p><p class="say">Voice: "₹40 mil gaye" / "₹40 received"</p></div></div>
+      <div class="st"><div class="st-scr" style="background:#3A2A08;--bar:#F2B02E"><div><b>Checking…</b><span>Don't hand over goods yet</span></div></div><div class="st-body"><span class="pill p-warn">Pending</span><p>Amber pulse with a progress line showing the next bank check.</p><p class="say">Voice: "Bank se confirm ho raha hai" / "Checking with the bank"</p></div></div>
+      <div class="st"><div class="st-scr" style="background:#3B1411;--bar:#F0544A"><div><b>✕ Not paid</b><span>Ask the customer to try again</span></div></div><div class="st-body"><span class="pill p-bad">Failed</span><p>Solid red for 5 seconds, then back to the QR so the customer can retry.</p><p class="say">Voice: "Payment nahi hua" / "Payment not received"</p></div></div>
+      <div class="st"><div class="st-scr" style="background:#1B2340;--bar:#6E8BFF"><div><b>Pair code 482 913</b><span>Check the same code on your phone</span></div></div><div class="st-body"><span class="pill p-info">Pairing</span><p>Violet. Starts only when you hold ✓ and ✕ together for 5 seconds.</p><p class="say">Voice: "Phone jodne ke liye code milaayein"</p></div></div>
+      <div class="st"><div class="st-scr" style="background:#10262A;--bar:#4FB3C9"><div><b>Phone not near</b><span>QR still works · will confirm later</span></div></div><div class="st-body"><span class="pill p-warn">Offline</span><p>The QR still shows. Sales are marked "unconfirmed" until your phone comes back in range.</p><p class="say">Voice: "Phone door hai"</p></div></div>
+      <div class="st"><div class="st-scr" style="background:#10262A;--bar:#F2B02E"><div><b>Battery 10%</b><span>Plug in any USB-C charger</span></div></div><div class="st-body"><span class="pill p-warn">Low battery</span><p>Warns at 20% and 10%. Never switches off in the middle of a payment.</p><p class="say">Voice: "Charge karein"</p></div></div>
+    </div>
+    <div class="two" style="margin-top:28px">
+      <div class="panel"><h3>Mistakes the box prevents</h3><ul>
+        <li><b>Typing ₹4000 instead of ₹400:</b> amounts above your usual range ask for a second ✓ press.</li>
+        <li><b>Pressing ✓ with nothing typed:</b> the button stays disabled until there's an amount.</li>
+        <li><b>Showing an old QR:</b> each QR expires after 10 minutes and the box returns to the keypad.</li>
+        <li><b>Two sales mixed up:</b> one QR per sale, each with its own reference. A late payment for an old sale is logged against that sale, not the current one.</li>
+        <li><b>Box switched off mid-sale:</b> the pending sale is saved and checked again when the box restarts.</li>
+      </ul></div>
+      <div class="panel"><h3>Setup in three steps</h3><ol>
+        <li><b>Install the app</b> and sign in with your mobile number.</li>
+        <li><b>Hold ✓ and ✕</b> on the box for 5 seconds. Check that the 6-digit code on the box matches the phone, and press ✓.</li>
+        <li><b>Confirm your business name</b> on the box screen. That name is what every customer will see.</li>
+      </ol><p class="callout c-info">Business tier adds one step before this: your payment partner's KYC, done once in the app with your PAN, bank account and Udyam or GST number.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section class="band band-alt" id="security">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Security</span>
+      <h2>Eight ways people try to cheat a counter, and how each one fails</h2>
+      <p class="lede">UPI fraud cost ₹805 crore across 10.64 lakh cases in the first eight months of FY26, according to a Lok Sabha reply <span class="tag t-rep">reported</span>. Shopkeepers and street vendors are frequent targets of fake screenshots and fake payment apps.</p>
+    </div>
+    <div class="threats">
+      <div class="thr"><span class="atk">Attack · fake screenshot</span><h3>"See, I paid"</h3><p>A customer shows an edited or old payment screen.</p><span class="def">Why it fails</span><p>The box doesn't look at the customer's phone at all. It stays blue until your bank confirms this sale.</p></div>
+      <div class="thr"><span class="atk">Attack · fake sound</span><h3>A fake "payment received" voice</h3><p>A fake UPI app on the customer's phone plays a soundbox-style announcement.</p><span class="def">Why it fails</span><p>SealBox never listens for sounds. Only a signed message from your own phone can turn it green.</p></div>
+      <div class="thr"><span class="atk">Attack · Bluetooth spoof</span><h3>A stranger sends "PAID" over Bluetooth</h3><p>Someone nearby runs an app that imitates your phone.</p><span class="def">Why it fails</span><p>Every "PAID" carries a signature made with a key only your paired phone and the box's secure chip hold. Unsigned or wrongly signed messages are dropped and logged.</p></div>
+      <div class="thr"><span class="atk">Attack · replay</span><h3>Recording a real "PAID" and playing it again</h3><p>An attacker captures a genuine message and resends it for the next sale.</p><span class="def">Why it fails</span><p>Each message names the sale reference, the amount and a counter that only goes up. An old message matches neither the sale nor the counter.</p></div>
+      <div class="thr"><span class="atk">Attack · payee swap</span><h3>Changing the UPI ID to someone else's</h3><p>A staff member or stranger tries to point the QR at their own account.</p><span class="def">Why it fails</span><p>The payee is locked in the box. Changing it needs the owner's phone, a button press on the box, and an on-screen confirm of the new name.</p></div>
+      <div class="thr"><span class="atk">Attack · sticker over QR</span><h3>Pasting a printed QR on top</h3><p>The old trick against printed QR stands.</p><span class="def">Why it fails</span><p>The QR is light from a screen and changes every sale. A sticker would cover the amount and the name, which customers notice.</p></div>
+      <div class="thr"><span class="atk">Attack · stolen box</span><h3>Taking the box and reflashing it</h3><p>A thief installs firmware that shows fake green screens.</p><span class="def">Why it fails</span><p>Secure boot runs only firmware signed by us. Opening the case breaks the seal and wipes the pairing key.</p></div>
+      <div class="thr"><span class="atk">Attack · lost phone</span><h3>Your phone is stolen</h3><p>The thief now holds the paired phone.</p><span class="def">Why it fails</span><p>The app needs your PIN or fingerprint to confirm sales, refund, or change settings. Unpair the lost phone from any other phone signed into your account.</p></div>
+    </div>
+    <div class="two" style="margin-top:24px">
+      <div class="panel">
+        <h3>How a "PAID" message is built</h3>
+        <p style="color:var(--ink-2)">After pairing, the box and your phone share a secret key. The key is stored in the box's secure chip and your phone's hardware keystore.</p>
+        <pre class="sim-log" style="max-height:none">PAID {
+  ref:     "SB7K2P9Q4M1X"    // made by the box for this sale
+  amount:  40.00
+  utr:     "531845297106"    // from the bank network
+  counter: 18342             // must be higher than the last one
+  tag:     HMAC-SHA256(key, ref|amount|utr|counter)
+}</pre>
+        <p style="color:var(--ink-2)">The box turns green only if the tag checks out, the reference and amount match the sale on screen, and the counter is new.</p>
+      </div>
+      <div class="panel">
+        <h3>What SealBox never does</h3>
+        <ul>
+          <li><b>Never holds your money.</b> Payments go bank to bank. SealBox is not in the money path.</li>
+          <li><b>Never sees a UPI PIN.</b> The customer types it on their own phone, and it goes encrypted to their bank.</li>
+          <li><b>Never stores customer phone numbers</b> unless you add one to a pending sale yourself.</li>
+          <li><b>Never sends a payment request</b> to a customer's phone. Collect requests between people ended on 1 October 2025 <span class="tag t-rep">reported</span>. SealBox only shows a QR the customer chooses to scan.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE PHONES -->
+<section class="band" id="feature-phones">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The Nokia question</span>
+      <h2>Feature phones on both sides of the counter</h2>
+      <p class="lede">Millions of Indians use phones without a camera or apps. PhonePe launched UPI 123Pay for feature phones on 31 August 2026, aiming at about 20 crore users without internet <span class="tag t-rep">reported</span>. Nokia 105 (2023), 106 4G and 105 Classic ship with UPI 123PAY built in <span class="tag t-rep">reported</span>. SealBox handles two different cases.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <span class="eyebrow">Case 1</span>
+        <h3>The customer has a feature phone</h3>
+        <p style="color:var(--ink-2)">They can't scan a QR, but they can pay with UPI 123PAY to a mobile number or UPI ID, by calling an IVR number or using the UPI app built into the phone.</p>
+        <ol>
+          <li>You press <b>123</b> on the box.</li>
+          <li>The screen switches to big digits: amount, your number, your name.</li>
+          <li>The customer pays from their phone. The confirmation reaches the box the same way as a QR payment.</li>
+        </ol>
+        <p class="callout c-info">Try it: type an amount on the demo box at the top and press <b>123</b>.</p>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">Case 2</span>
+        <h3>The business owner has a feature phone</h3>
+        <p style="color:var(--ink-2)">No app means no one to sign the "PAID" message. Three ways to handle it, best first:</p>
+        <ul>
+          <li><b>Row Mode (available):</b> one smartphone in the market row confirms payments for up to 8 neighbouring boxes. Each box keeps its own UPI ID, and each owner links their own account.</li>
+          <li><b>SMS Link (in testing):</b> the box connects to the feature phone over Bluetooth, the way a car kit does, and reads the bank's "credited" SMS. This needs the phone to support the Bluetooth MAP profile. We have not yet confirmed which models do.</li>
+          <li><b>Exact-amount check (always works):</b> the box adds a unique paise value, such as ₹40.07. The owner looks for that exact amount in the bank SMS and presses ✓.</li>
+        </ul>
+        <p class="callout c-warn">SMS Link will be listed only for handsets we have tested ourselves. GSMArena lists one Nokia 105 4G version with no Bluetooth at all, so support varies by model.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MSME FEATURES -->
+<section class="band band-alt" id="msme">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">For businesses</span>
+      <h2>What the owner app does</h2>
+      <p class="lede">The box takes the payment. The app runs the business side: staff, counters, refunds, and the day's numbers.</p>
+    </div>
+    <div class="feat">
+      <div><h3>Many counters, one view</h3><p>Name each box ("Billing 1", "Table 6", "Godown"). See every sale from every box in one list, live.</p></div>
+      <div><h3>Staff roles</h3><p>Staff phones can confirm payments. Only the owner can refund, change the payee, or unpair a box.</p></div>
+      <div><h3>Bill number on every QR</h3><p>Type or scan the bill number, or let it count up. It travels inside the payment, so reconciliation is automatic.</p></div>
+      <div><h3>Billing software link</h3><p>Send the amount from billing software on the counter PC or phone instead of typing it. Open Bluetooth and USB protocol for developers <span class="tag t-ass">planned</span>.</p></div>
+      <div><h3>Day close</h3><p>One tap shows the total by box, staff member and hour, and flags pending or unconfirmed sales. Export to CSV for your accountant or Tally.</p></div>
+      <div><h3>Refunds with a PIN</h3><p>Refund any sale, in full or in part, from the owner app. The refund is tied to the original UTR for a clean audit trail.</p></div>
+      <div><h3>Settlement tracker</h3><p>See which sales have reached your bank account and which are due next banking day.</p></div>
+      <div><h3>Small-merchant limit alert</h3><p>Solo tier counts your monthly UPI receipts and warns before ₹1 lakh. Three months above that can move a personal account to merchant category <span class="tag t-rep">reported</span>.</p></div>
+      <div><h3>Proof for loans</h3><p>The signed sales log can be shared with a lender as a record of daily turnover, if you choose to.</p></div>
+    </div>
+    <div class="two" style="margin-top:24px">
+      <div class="panel">
+        <span class="eyebrow">Business tier</span>
+        <h3>Merchant account through a licensed payment partner</h3>
+        <p style="color:var(--ink-2)">For shops with GST or Udyam registration, or receipts above ₹1 lakh a month. The partner's server confirms each payment by its reference. This is the strongest proof.</p>
+        <ul><li>Customer fees: none</li><li>Your fees: 0% on most UPI payments; 0.4% on merchant payments above ₹2,000 from 15 October 2026 under the new MDR rules <span class="tag t-rep">reported</span>, as passed on by the payment partner</li><li>Settlement: next banking day</li></ul>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">Solo tier</span>
+        <h3>Your existing personal UPI ID</h3>
+        <p style="color:var(--ink-2)">For micro businesses under ₹1 lakh a month. Your phone reads the payment notification from your own UPI app and matches it to the sale using the unique paise value.</p>
+        <ul><li>Fees: none; small-merchant QR payments stay free <span class="tag t-rep">reported</span></li><li>Money lands instantly in your account</li><li>Weaker proof than Business tier: malware on your own phone could fake a notification. A customer's phone cannot.</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="band" id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How we are different</span>
+      <h2>SealBox next to what counters use today</h2>
+      <p class="lede">Bluetooth QR displays and keypad soundboxes are already on sale in India. What's new in SealBox is proof tied to each sale, a locked payee, and feature-phone support.</p>
+    </div>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>What matters</th><th>SealBox</th><th>Printed QR stand</th><th>Rented 4G soundbox</th><th>Card machine with QR</th><th>Bluetooth QR displays on sale</th></tr></thead>
+      <tbody>
+        <tr><td>Amount locked in the QR</td><td class="us"><span class="yes">Yes</span></td><td><span class="no">No</span>, customer types it</td><td>Static models no; keypad models yes</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
+        <tr><td>Monthly rent</td><td class="us"><span class="yes">None</span></td><td>None</td><td>About ₹125 a month <span class="tag t-rep">reported</span></td><td>Usually yes</td><td>Usually none</td></tr>
+        <tr><td>SIM or Wi-Fi needed in the device</td><td class="us"><span class="yes">No</span></td><td>No</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Green only for this exact sale, with signed proof</td><td class="us"><span class="yes">Yes</span></td><td><span class="no">No proof</span></td><td>Server alert per payment; not tied to a sale on screen</td><td>Yes, via the bank's server</td><td>Not stated by sellers</td></tr>
+        <tr><td>Can be fooled by a fake sound or screenshot</td><td class="us"><span class="yes">No</span></td><td><span class="no">Yes</span></td><td>No, if you wait for the box</td><td>No</td><td>Depends on how the phone app confirms</td></tr>
+        <tr><td>Payee locked, name always on screen</td><td class="us"><span class="yes">Yes</span></td><td><span class="no">Sticker can cover it</span></td><td>Fixed QR card</td><td><span class="yes">Yes</span></td><td>Not stated</td></tr>
+        <tr><td>Feature-phone customer mode</td><td class="us"><span class="yes">Yes</span>, one button</td><td><span class="meh">Partly</span>, if your number is printed</td><td>No</td><td>No</td><td>No</td></tr>
+        <tr><td>Works if the owner has a feature phone</td><td class="us"><span class="meh">Row Mode, SMS Link in testing</span></td><td>Bank SMS only</td><td><span class="yes">Yes</span>, the box has its own SIM</td><td><span class="yes">Yes</span></td><td>No</td></tr>
+        <tr><td>Bill number travels with the payment</td><td class="us"><span class="yes">Yes</span></td><td>No</td><td>Some models</td><td><span class="yes">Yes</span></td><td>Some models</td></tr>
+        <tr><td>Price to start</td><td class="us">From ₹2,499 one-time <span class="tag t-ass">proposed</span></td><td>Free</td><td>Deposit + rent</td><td>Deposit + rent</td><td>About ₹2,450 for one Bluetooth model <span class="tag t-rep">reported</span></td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px;font-size:.88rem;color:var(--ink-2)">Competitor columns describe categories, based on public product pages and news as of November 2026. "Not stated" means we couldn't find it in sellers' public material.</p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="band band-alt" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Pricing · proposed</span>
+      <h2>Buy the box once. No rent.</h2>
+      <p class="lede">These are proposed launch prices for the pilot, not final. Business tier fees on payments are set by the payment partner under RBI and NPCI rules.</p>
+    </div>
+    <div class="prices">
+      <div class="price"><span class="eyebrow">Solo</span><div class="amt2">₹2,499 <small>one-time</small></div><ul><li>One box, one phone</li><li>Your personal UPI ID</li><li>Feature-phone customer mode</li><li>Signed sales log, day close</li><li>1-year replacement warranty</li></ul></div>
+      <div class="price feature"><span class="eyebrow">Business</span><div class="amt2">₹2,999 <small>one-time + ₹49/month per shop</small></div><ul><li>Merchant account through a licensed payment partner</li><li>Server-confirmed proof per sale</li><li>Owner and 3 staff phones</li><li>Refunds, settlement tracker, CSV export</li><li>Bill number on every QR</li></ul></div>
+      <div class="price"><span class="eyebrow">Multi-counter</span><div class="amt2">₹2,699 <small>per box, 3 or more</small></div><ul><li>Everything in Business</li><li>All counters in one view</li><li>Billing software link</li><li>Row Mode for market associations</li><li>Priority replacement</li></ul></div>
+    </div>
+    <div class="calc" id="calc">
+      <label for="cPlan">Plan<select id="cPlan"><option value="solo">Solo · ₹2,499</option><option value="biz" selected>Business · ₹2,999 + ₹49/mo</option></select></label>
+      <label for="cRent">What you pay for a soundbox today (₹/month)<input id="cRent" type="number" min="0" max="2000" step="5" value="125" inputmode="numeric"></label>
+      <div><span style="font-size:.9rem;color:var(--ink-2)">Break-even</span><br><output id="cOut" for="cPlan cRent">—</output></div>
+    </div>
+    <p style="margin-top:10px;font-size:.88rem;color:var(--ink-2)">₹125/month is the soundbox rent Jio cited when it launched JioSoundPay <span class="tag t-rep">reported</span>. The break-even is <span class="tag t-der">derived</span> from your input.</p>
+  </div>
+</section>
+
+<!-- PILOT -->
+<section class="band" id="pilot">
+  <div class="wrap pilot">
+    <div class="sec-head" style="margin:0">
+      <span class="eyebrow">Pilot</span>
+      <h2>Run a 30-day pilot at your counter</h2>
+      <p class="lede">We're looking for 50 businesses across kirana, food, pharmacy and mandi trade to run the first boxes for a month.</p>
+      <ul style="color:var(--ink-2);margin:0;padding-left:1.2em;display:grid;gap:6px">
+        <li>Box and setup free for the pilot month</li>
+        <li>Your feedback shapes the screens and voice prompts</li>
+        <li>Keep the box at the Solo price if you like it</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Contact</h3>
+      <p style="color:var(--ink-2)">Tell us your business type, city and number of counters.</p>
+      <div class="copybox"><code id="contactText">[add phone or email]</code><button class="btn sm ghost" type="button" id="copyBtn">Copy</button></div>
+      <p style="font-size:.85rem;color:var(--ink-2)" id="copyMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="band band-alt" id="faq">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Questions buyers ask</span><h2>FAQ</h2></div>
+    <div class="faq">
+      <details><summary>Does the box need internet?</summary><p>No. The box only talks to your phone over Bluetooth. Your phone needs mobile data to receive confirmation from your bank or payment partner, as any UPI app does.</p></details>
+      <details><summary>What if my phone's battery dies or I walk away?</summary><p>The box keeps showing QRs and taking payments, since money goes straight to your bank. Sales are marked "unconfirmed" with an amber light until your phone is back in range and confirms them. For those sales, check your bank SMS before handing over goods.</p></details>
+      <details><summary>Which UPI apps can customers use?</summary><p>Any UPI app that scans a QR: Google Pay, PhonePe, Paytm, BHIM, bank apps and others. The QR uses the standard UPI format.</p></details>
+      <details><summary>Does SealBox ever hold my money?</summary><p>No. The customer's bank sends the money to your bank account, or to your payment partner who settles it to you next banking day. SealBox only confirms and records.</p></details>
+      <details><summary>Is SealBox approved by NPCI or RBI?</summary><p>Not yet. SealBox is a prototype. The QR follows the public UPI format. Business tier works through a payment partner licensed by RBI, and that partner's certification covers the payment itself. We'll seek any device certification the partner requires before launch.</p></details>
+      <details><summary>What if a customer pays but the box says "Not paid"?</summary><p>The box shows the sale reference. If the customer's account was debited and you didn't receive the money, RBI rules require the bank to reverse it automatically. Show the customer the reference so they can track it.</p></details>
+      <details><summary>Can my staff change the UPI ID to their own?</summary><p>No. Changing the payee needs the owner's phone, a button press on the box, and a confirm of the new name on the box screen. Every change is logged.</p></details>
+      <details><summary>Can I use it with my billing software?</summary><p>The phone app can pass the amount from billing apps on the same phone. A direct link from counter PCs over USB or Bluetooth is planned, with an open protocol for software makers.</p></details>
+      <details><summary>What charges do I pay on payments?</summary><p>Solo tier: none. Business tier: whatever the payment partner charges under the rules. Most UPI payments are 0%. From 15 October 2026, reports say 0.4% applies to merchant payments above ₹2,000, while small-merchant QR payments stay free. Check the current rate with your partner.</p></details>
+      <details><summary>What happens if the box is stolen?</summary><p>It's useless to the thief. It can't be paired without breaking the seal, which wipes it, and it runs only firmware signed by us. Unpair it from the app and we'll replace it under warranty if you bought theft cover.</p></details>
+      <details><summary>Can a customer with a basic phone pay?</summary><p>Yes, with UPI 123PAY. Press 123 on the box to show your number and the amount in big digits. The customer pays by calling their IVR number or using the UPI app built into phones like the Nokia 105.</p></details>
+      <details><summary>How long does the battery last, and can it be replaced?</summary><p>The target is about two market days per charge. The two 18650 cells are standard and replaceable at a service point.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section class="band" id="sources">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Sources</span><h2>Where the numbers come from</h2><p class="lede">Tags on this page: <span class="tag t-rep">reported</span> from a source below, <span class="tag t-der">derived</span> by calculation, <span class="tag t-ass">assumed</span> or target, to be confirmed in testing.</p></div>
+    <ol class="src">
+      <li><a href="https://inc42.com/buzz/upi-outage-npci-directs-banks-to-limit-check-transaction-api-usage/" target="_blank" rel="noopener">Inc42: NPCI limits check-transaction API use</a> (2025); <a href="https://www.business-standard.com/finance/personal-finance/npci-s-new-rules-speed-up-upi-how-it-impacts-your-daily-transactions-125061700367_1.html" target="_blank" rel="noopener">Business Standard: 15-second response time</a> (Jun 2025)</li>
+      <li><a href="https://website.rbi.org.in/web/rbi/-/notifications/harmonisation-of-turn-around-time-tat-and-customer-compensation-for-failed-transactions-using-authorised-payment-systems-11693" target="_blank" rel="noopener">RBI: TAT harmonisation for failed transactions</a> (20 Sep 2019); <a href="https://www.npci.org.in/PDF/npci/imps/circular/2019/IMPS-UPI-I-OC-93-I-FY-19-20-I-Harmonisation-of-Turn-Around-Time(TAT)-and-customer-compensation-for-failed-transaction.pdf" target="_blank" rel="noopener">NPCI OC 93</a> (2019)</li>
+      <li><a href="https://npci.org.in/PDF/npci/upi/circular/2025/UPI-OC-No-213-FY-2024-25-Auto-Acceptance-Rejection-of-Chargeback.pdf" target="_blank" rel="noopener">NPCI OC 213: auto acceptance and rejection of chargebacks</a> (2025)</li>
+      <li><a href="https://razorpay.com/blog/all-you-need-to-know-about-npci-led-udir/" target="_blank" rel="noopener">Razorpay: NPCI UDIR explained</a>; <a href="https://razorpay.com/blog/refunds-and-mdr-in-payment-gateways/" target="_blank" rel="noopener">Razorpay: refunds, T+1 settlement</a></li>
+      <li><a href="https://www.npci.org.in/PDF/npci/upi/circular/2017/UPI%20Circular%20no%2039_%20Efficient%20implementations%20for%20merchant%20on-boarding%20o....pdf" target="_blank" rel="noopener">NPCI Circular 39: deemed-approved and check-transaction</a> (2017)</li>
+      <li><a href="https://www.businesstoday.in/personal-finance/story/upi-mdr-rules-rs12-on-rs3000-rs200-on-rs50000-and-rs300-cap-on-rs75000-payments-check-faqs-555724-2026-09-15" target="_blank" rel="noopener">Business Today: UPI MDR rules and P2PM limit</a> (15 Sep 2026)</li>
+      <li><a href="https://www.businesstoday.in/amp/personal-finance/banking/story/npci-to-tighten-upi-rules-peer-to-peer-collect-feature-to-end-in-october-489244-2025-08-13" target="_blank" rel="noopener">Business Today: P2P collect ends</a> (Aug 2025)</li>
+      <li><a href="https://www.pinelabs.com/blog/fake-payment-screenshot-fraud-a-2026-guide-to-staying-safe-on-upi-apps" target="_blank" rel="noopener">Pine Labs: fake screenshot fraud, Lok Sabha figures</a> (2026)</li>
+      <li><a href="https://zeebiz.com/trending/news-fraud-alert-beware-fake-upi-apps-causing-big-losses-for-small-businesses-street-vendors-daily-wage-workers-307846" target="_blank" rel="noopener">Zee Business: fake UPI apps and soundboxes</a></li>
+      <li><a href="https://www.bwdisrupt.com/article/phonepe-launches-upi-123pay-for-feature-phones-to-reach-20-cr-users-without-internet-621659" target="_blank" rel="noopener">BW Disrupt: PhonePe UPI 123Pay for feature phones</a> (Sep 2026)</li>
+      <li><a href="https://www.npci.org.in/PDF/npci/upi-123pay/Product-Booklet.pdf" target="_blank" rel="noopener">NPCI: UPI 123PAY product booklet</a></li>
+      <li><a href="https://www.fonearena.com/blog/393841/nokia-105-2023-nokia-106-4g-price-india-features.html" target="_blank" rel="noopener">Fone Arena: Nokia 105 (2023) and 106 4G with UPI</a> (May 2023); <a href="https://m.gsmarena.com/nokia_105_4g-10966.php" target="_blank" rel="noopener">GSMArena: Nokia 105 4G specs</a></li>
+      <li><a href="https://theprint.in/economy/jio-launches-free-for-life-sound-pay-feature-on-jio-bharat-phone/2461297" target="_blank" rel="noopener">The Print: JioSoundPay and ₹125/month soundbox rent</a> (Jan 2025)</li>
+      <li><a href="https://www.bonrix.co.in/bonrix-dqr-222-android-app-for-bluetooth-upi-soundbox-dynamic-qr-display.html" target="_blank" rel="noopener">Bonrix: Bluetooth dynamic QR display</a> (vendor page)</li>
+      <li><a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/MAP_v1.4.3/out/en/index-en.html" target="_blank" rel="noopener">Bluetooth SIG: Message Access Profile</a></li>
+      <li><a href="https://www.labnol.org/files/linking.pdf" target="_blank" rel="noopener">NPCI: UPI Linking Specifications 1.6</a></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">SealBox is a prototype concept. It is not certified by NPCI or RBI. The demo QR on this page points to a placeholder UPI ID and cannot receive money. Business tier depends on a licensed payment aggregator partner. Figures marked assumed or target are design goals, not test results.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAYEE={vpa:'demo.counter@sealbox',name:'Sharma Kirana (demo)',phone:'98XXX XXX12'};
+
+/* ---------- QR helper ---------- */
+function qrMatrix(text){
+  try{ if(typeof qrcode!=='function') return null;
+    const q=qrcode(0,'M'); q.addData(text); q.make();
+    const n=q.getModuleCount(), m=[];
+    for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++)row.push(q.isDark(r,c));m.push(row);}
+    return m;
+  }catch(e){return null;}
+}
+function qrPath(m,x0,y0,size){ // returns svg path d for dark modules
+  const n=m.length, s=size/n; let d='';
+  for(let r=0;r<n;r++){let c=0;while(c<n){if(m[r][c]){let c2=c;while(c2<n&&m[r][c2])c2++;
+    d+='M'+(x0+c*s).toFixed(3)+' '+(y0+r*s).toFixed(3)+'h'+((c2-c)*s).toFixed(3)+'v'+s.toFixed(3)+'h-'+((c2-c)*s).toFixed(3)+'z';c=c2;}else c++;}}
+  return d;
+}
+function fakeMatrix(n){ // fallback pattern if library fails
+  const m=[];let seed=7;for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++){seed=(seed*9301+49297)%233280;row.push(seed/233280>.5);}m.push(row);}
+  const finder=(R,C)=>{for(let r=0;r<7;r++)for(let c=0;c<7;c++){const e=r===0||r===6||c===0||c===6||(r>1&&r<5&&c>1&&c<5);m[R+r][C+c]=e;}};
+  finder(0,0);finder(0,n-7);finder(n-7,0);return m;
+}
+
+/* ---------- DEVICE DEMO ---------- */
+const screen=$('screen'), lightbar=$('lightbar'), voice=$('voice'), log=$('simlog');
+let st={mode:'entry',amt:'',bill:1042,ref:'',phoneNear:true,counter:18341,timers:[]};
+function clearTimers(){st.timers.forEach(clearTimeout);st.timers=[];}
+function later(fn,ms){st.timers.push(setTimeout(fn,reduce?Math.min(ms,300):ms));}
+function setBar(c){lightbar.className='lightbar'+(c?' s-'+c:'');}
+function say(hi,en){voice.innerHTML=hi?'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg><span>“'+hi+'” · '+en+'</span>':'';}
+function L(msg){const t=new Date();const ts=t.toTimeString().slice(0,8);log.textContent=ts+'  '+msg+'\n'+log.textContent;}
+function fmt(a){const n=Number(a||0);return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function newRef(){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='SB';const a=new Uint32Array(10);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*1e9)}).getRandomValues(a);for(let i=0;i<10;i++)s+=ch[a[i]%ch.length];return s;}
+function top(){return '<div class="sc-top"><span>Bill #'+st.bill+'</span><span class="badge'+(st.phoneNear?'':' off')+'"><i></i>'+(st.phoneNear?'Phone linked':'Phone away')+'</span></div>';}
+function toast(msg,kind){const t=document.createElement('div');t.className='toast'+(kind?' '+kind:'');t.textContent=msg;screen.appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300);},3600);}
+
+function renderEntry(){
+  st.mode='entry';setBar('');
+  const a=st.amt;
+  screen.innerHTML='<div class="view">'+top()+
+   '<div class="amt"><span class="cur">₹</span>'+(a?fmtTyping(a):'0')+'</div>'+
+   '<div class="hint">'+(a?'Press ✓ to show the QR':'Type the bill amount')+'</div>'+
+   '<div class="keys" role="group" aria-label="Keypad">'+
+   ['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>'<button class="key" type="button" data-k="'+k+'" aria-label="'+(k==='⌫'?'Delete':k)+'">'+k+'</button>').join('')+
+   '</div></div>';
+  screen.querySelectorAll('.key').forEach(b=>b.addEventListener('click',()=>press(b.dataset.k)));
+  updateButtons();
+}
+function fmtTyping(a){const [i,d]=a.split('.');const iv=Number(i||0).toLocaleString('en-IN');return d!==undefined?iv+'.'+d:iv;}
+function press(k){
+  if(st.mode!=='entry')return;
+  let a=st.amt;
+  if(k==='⌫'){a=a.slice(0,-1);}
+  else if(k==='.'){if(!a.includes('.'))a=(a||'0')+'.';}
+  else{ if(a.includes('.')){if(a.split('.')[1].length>=2)return;} else { if(a==='0')a=''; if(a.length>=5)return; } a+=k; }
+  st.amt=a;renderEntry();
+}
+function amountValue(){return Math.round(Number(st.amt||0)*100)/100;}
+function showQR(){
+  const v=amountValue(); if(!(v>0)){toast('Type an amount first.','info');return;}
+  if(st.mode==='entry'&&v>=5000&&!st.bigOk){st.bigOk=true;toast('Large amount: ₹'+fmt(v)+'. Press ✓ again to confirm.','info');say('','');return;}
+  st.bigOk=false;clearTimers();st.ref=newRef();st.mode='qr';
+  const uri='upi://pay?pa='+PAYEE.vpa+'&pn='+encodeURIComponent(PAYEE.name)+'&am='+v.toFixed(2)+'&cu=INR&tr='+st.ref+'&tn='+encodeURIComponent('Bill '+st.bill);
+  const m=qrMatrix(uri)||fakeMatrix(33);
+  const n=m.length;
+  screen.innerHTML='<div class="view">'+top()+
+   '<div class="qrwrap" style="margin-top:3cqw"><div class="qrbox"><svg viewBox="0 0 '+(n+2)+' '+(n+2)+'" role="img" aria-label="Demo UPI QR code for ₹'+fmt(v)+'"><rect width="'+(n+2)+'" height="'+(n+2)+'" fill="#fff"/><path fill="#0B1416" d="'+qrPath(m,1,1,n)+'"/></svg><div class="demo-wm"><span>DEMO · DO NOT PAY</span></div></div>'+
+   '<div class="qrside"><div><div class="lab">Amount</div><div class="big">₹'+fmt(v)+'</div></div><div><div class="lab">Pay to</div><div class="val">'+PAYEE.name+'</div></div><div><div class="lab">Ref</div><div class="val mono" style="font-size:3.6cqw">'+st.ref+'</div></div></div></div>'+
+   '<div class="qrfoot"><span><span class="spin"></span>Waiting for payment</span><span>✕ cancel</span></div></div>';
+  setBar(st.phoneNear?'wait':'warn');
+  say('₹'+fmt(v)+' ka QR tayyar hai','QR for ₹'+fmt(v)+' is ready');
+  L('QR shown  amount=₹'+fmt(v)+'  ref='+st.ref+'  bill=#'+st.bill);
+  if(!st.phoneNear)toast('Phone away: payment will be confirmed when it returns.','info');
+  updateButtons();
+}
+function full(cls,glyph,t1,t2,t3,extra){
+  screen.innerHTML='<div class="view full '+cls+'"><div class="glyph">'+glyph+'</div><div class="t1">'+t1+'</div><div class="t2">'+t2+'</div>'+(t3?'<div class="t3">'+t3+'</div>':'')+(extra||'')+'</div>';
+}
+const G_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5L20 6.5"/></svg>';
+const G_BAD='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
+const G_WAIT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M12 7.5V12l3 2"/></svg>';
+function utr(){let s='5';for(let i=0;i<11;i++)s+=Math.floor(Math.random()*10);return s;}
+function paid(note){
+  const v=amountValue(), u=utr(); st.counter++;
+  st.mode='paid';full('v-ok',G_OK,'₹'+fmt(v)+' received','Confirmed by your bank · Bill #'+st.bill,'UTR '+u+' · signed by your phone');
+  setBar('ok');say('₹'+fmt(v)+' mil gaye','₹'+fmt(v)+' received');
+  L('PAID verified  ref='+st.ref+'  utr='+u+'  counter='+st.counter+'  tag=OK'+(note?'  ('+note+')':''));
+  later(()=>{st.bill++;st.amt='';renderEntry();say('','');L('Back to keypad. Next bill #'+st.bill);},6500);
+  updateButtons();
+}
+function verifying(next){
+  st.mode='verifying';
+  const f=screen.querySelector('.qrfoot span');if(f)f.innerHTML='<span class="spin"></span>Customer paid · confirming…';
+  updateButtons();
+  L('Customer entered UPI PIN. Waiting for bank confirmation…');
+  later(next,1800);
+}
+function failed(){
+  st.mode='failed';full('v-bad',G_BAD,'Not paid','Ask the customer to try again or pay another way.','No money left the customer’s account');
+  setBar('bad');say('Payment nahi hua','Payment not received');
+  L('Bank declined  ref='+st.ref+'  reason=insufficient balance (demo)');
+  later(()=>{showQRAgain();},5000);updateButtons();
+}
+function showQRAgain(){const r=st.ref;showQR();}
+function pending(){
+  st.mode='pending';
+  full('v-warn',G_WAIT,'Checking…','Bank is slow. Don’t hand over goods yet.','',
+   '<div class="pend-steps"><div class="on" id="ps1"><b>0 s</b>Request sent to bank</div><div id="ps2"><b>15 s</b>No reply: marked pending</div><div id="ps3"><b>90 s</b>Status check 1 of 3</div><div id="ps4"><b>OK</b>Bank confirms payment</div></div><div class="t3" style="margin-top:1cqw">Demo runs 15× faster</div>');
+  setBar('warn');say('Bank se confirm ho raha hai','Checking with the bank');
+  L('No response in 15 s. Status: PENDING. Next check at 90 s (NPCI schedule).');
+  later(()=>{const e=$('ps2');if(e)e.classList.add('on');},1200);
+  later(()=>{const e=$('ps3');if(e)e.classList.add('on');L('Status check 1 of 3 sent…');},3200);
+  later(()=>{const e=$('ps4');if(e)e.classList.add('on');},5200);
+  later(()=>paid('after status check'),6200);
+  updateButtons();
+}
+function featurePhone(){
+  const v=amountValue(); if(!(v>0)){toast('Type an amount first, then press 123.','info');return;}
+  clearTimers(); if(!st.ref)st.ref=newRef(); st.mode='fp';
+  screen.innerHTML='<div class="view fp" style="justify-content:center;gap:2cqw">'+top()+
+   '<div style="margin-top:4cqw"><div class="sc-top" style="justify-content:flex-start">UPI 123PAY · basic phones</div></div>'+
+   '<div class="big">Pay ₹'+fmt(v)+'</div><div class="num">'+PAYEE.phone+'</div><p>'+PAYEE.name+'</p>'+
+   '<p>Call your bank’s UPI 123PAY number, or open UPI on your phone, and pay to this number.</p>'+
+   '<div class="qrfoot"><span><span class="spin"></span>Waiting for payment</span><span>✓ back to QR</span></div></div>';
+  setBar('wait');say('Is number par ₹'+fmt(v)+' bhejein','Send ₹'+fmt(v)+' to this number');
+  L('Feature-phone mode: showing number for UPI 123PAY  amount=₹'+fmt(v));
+  updateButtons();
+}
+function cancel(){clearTimers();st.amt='';st.bigOk=false;renderEntry();say('','');L('Cancelled. Keypad ready.');}
+function updateButtons(){
+  const waiting=(st.mode==='qr'||st.mode==='fp');
+  ['evPay','evFail','evSlow','evShot','evFake'].forEach(id=>$(id).disabled=!waiting);
+  $('evPhone').textContent=st.phoneNear?'Phone walks away':'Phone comes back';
+  $('evPhone').prepend(Object.assign(document.createElement('i'),{style:'background:var(--info)'}));
+  $('hwOk').disabled=!(st.mode==='entry'||st.mode==='fp');
+  $('hwOk').innerHTML=st.mode==='fp'?'✓<small>Back to QR</small>':'✓<small>Show QR</small>';
+  $('hwMode').disabled=!(st.mode==='entry'||st.mode==='qr');
+}
+$('hwOk').addEventListener('click',()=>{ if(st.mode==='entry')showQR(); else if(st.mode==='fp')showQR(); });
+$('hwCancel').addEventListener('click',cancel);
+$('hwMode').addEventListener('click',featurePhone);
+$('evPay').addEventListener('click',()=>{ if(!st.phoneNear){L('Payment arrived at your bank. Phone is away, so the box can’t confirm yet.');toast('Money may have arrived, but your phone is away. Box will confirm when it returns.','info');setBar('warn');st.mode='unconfirmed';updateButtons();return;} verifying(paid); });
+$('evFail').addEventListener('click',()=>verifying(failed));
+$('evSlow').addEventListener('click',()=>{st.mode='verifying';updateButtons();L('Customer entered UPI PIN. Bank not responding…');later(pending,1200);});
+$('evShot').addEventListener('click',()=>{L('Customer shows a payment screenshot. No bank confirmation exists for ref '+st.ref+'. Box stays blue.');toast('A screenshot is not proof. SealBox is still waiting for your bank.');say('Abhi payment nahi aaya','Payment not received yet');});
+$('evFake').addEventListener('click',()=>{L('BLE message "PAID ₹'+fmt(amountValue())+'" from unknown device. Signature check FAILED. Dropped and logged.');toast('Blocked: a Bluetooth “PAID” without your phone’s signature.');});
+$('evPhone').addEventListener('click',()=>{
+  st.phoneNear=!st.phoneNear;
+  L(st.phoneNear?'Phone back in range. Link restored.':'Phone out of range. QR still works; sales will be marked unconfirmed.');
+  if(st.phoneNear&&st.mode==='unconfirmed'){L('Phone checks the bank for ref '+st.ref+'… found.');paid('confirmed late');return;}
+  const b=screen.querySelector('.badge');if(b){b.classList.toggle('off',!st.phoneNear);b.lastChild.textContent=st.phoneNear?'Phone linked':'Phone away';}
+  if(st.mode==='qr'||st.mode==='fp')setBar(st.phoneNear?'wait':'warn');
+  updateButtons();
+});
+document.addEventListener('keydown',e=>{
+  if(!$('device'))return;
+  const r=$('device').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+  if(st.mode==='entry'&&/^[0-9.]$/.test(e.key)){press(e.key);}
+  else if(st.mode==='entry'&&e.key==='Backspace'){press('⌫');}
+  else if(e.key==='Enter'&&st.mode==='entry'){showQR();}
+  else if(e.key==='Escape'){cancel();}
+});
+st.amt='40';renderEntry();
+L('Box ready. Example amount ₹40 typed. Press ✓ to show the QR.');
+
+/* ---------- ISOMETRIC TEARDOWN ---------- */
+const svg=$('iso'), NS='http://www.w3.org/2000/svg';
+const S=2.2, C30=0.866, GAP=34;
+const P=(u,v,z)=>[(u-v)*C30*S,(u+v)*0.5*S-z*S];
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function slab(g,r,z,h,fill,opts={}){
+  const [u0,v0,u1,v1]=r, t=z+h;
+  const top=[P(u0,v0,t),P(u1,v0,t),P(u1,v1,t),P(u0,v1,t)];
+  const left=[P(u0,v1,t),P(u1,v1,t),P(u1,v1,z),P(u0,v1,z)];
+  const right=[P(u1,v0,t),P(u1,v1,t),P(u1,v1,z),P(u1,v0,z)];
+  const sw=opts.stroke||'rgba(0,0,0,.35)';
+  el('polygon',{points:pts(left),fill:fill,class:'face-l',stroke:sw,'stroke-width':.6,'fill-opacity':opts.op||1},g);
+  el('polygon',{points:pts(right),fill:fill,class:'face-r',stroke:sw,'stroke-width':.6,'fill-opacity':opts.op||1},g);
+  if(!opts.noTop)el('polygon',{points:pts(top),fill:opts.topFill||fill,stroke:sw,'stroke-width':.6,'fill-opacity':opts.op||1},g);
+  return top;
+}
+function flat(g,z){ // group whose local coords are (u,v) on plane at height z
+  return el('g',{transform:'matrix('+(C30*S)+','+(0.5*S)+','+(-C30*S)+','+(0.5*S)+',0,'+(-z*S)+')'},g);
+}
+const LAYERS=[
+ {name:'Rear shell',sub:'PC+ABS · Torx tamper screws'},
+ {name:'Battery & speaker',sub:'2×18650 · 5,200 mAh · 2 W'},
+ {name:'Main board',sub:'ESP32-S3 · secure element'},
+ {name:'Square display',sub:'4.0" IPS · 480×480'},
+ {name:'Touch film',sub:'capacitive · water rejection'},
+ {name:'Cover glass',sub:'1.8 mm toughened · anti-glare'},
+ {name:'Front bezel',sub:'IP54 gasket · 3 buttons · light bar'}
+];
+const root=el('g',{id:'isoRoot'},svg);
+const layerG=[];
+LAYERS.forEach((L_,i)=>{const g=el('g',{class:'layer','data-i':i,tabindex:0,role:'button','aria-label':L_.name},root);layerG.push(g);});
+const labelG=el('g',{},svg);
+
+// 0 rear shell
+(function(g){
+  const r=[-62,-62,62,62];
+  slab(g,r,0,16.8,'#2A3B3F',{topFill:'#33474C'});
+  const f=flat(g,16.8);
+  el('rect',{x:-59,y:-59,width:118,height:118,rx:4,fill:'#162326'},f);
+  [[-52,-52],[52,-52],[-52,52],[52,52]].forEach(([u,v])=>{el('circle',{cx:u,cy:v,r:3.4,fill:'#5C7378'},f);el('circle',{cx:u,cy:v,r:1.3,fill:'#162326'},f);});
+  el('rect',{x:-40,y:-58,width:80,height:3,rx:1,fill:'#26383C'},f);
+  el('text',{x:0,y:4,'text-anchor':'middle','font-size':6,fill:'#4D6468','font-family':'JetBrains Mono, monospace'},f).textContent='SEALBOX S1 · SN 000142';
+  const outline=el('polygon',{points:pts([P(-62,-62,16.8),P(62,-62,16.8),P(62,62,16.8),P(-62,62,16.8)]),fill:'none',stroke:'transparent',class:'outline'},g);
+})(layerG[0]);
+// 1 battery & speaker
+(function(g){
+  slab(g,[-54,-54,54,54],2,1.4,'#3A3F45',{topFill:'#454B52'});
+  slab(g,[-46,-40,20,-22],3.4,6,'#1F6FB8',{topFill:'#2A84D6'});
+  slab(g,[-46,-14,20,4],3.4,6,'#1F6FB8',{topFill:'#2A84D6'});
+  [[-40],[-14]].forEach(([v])=>{const f=flat(g,9.4);el('text',{x:-13,y:v+11,'text-anchor':'middle','font-size':6.5,fill:'#E6F1FF','font-family':'JetBrains Mono, monospace'},f).textContent='18650 · 2600mAh';});
+  slab(g,[24,-40,50,-14],3.4,4,'#22282C',{topFill:'#2B3236'});
+  const f=flat(g,7.4);
+  [11,8,5,2.2].forEach((rr,k)=>el('circle',{cx:37,cy:-27,r:rr,fill:k%2?'#3A4247':'#1A1F22'},f));
+  slab(g,[24,10,50,30],3.4,2.4,'#2E7D4F',{topFill:'#39965F'});
+  const f2=flat(g,5.8);el('text',{x:37,y:22,'text-anchor':'middle','font-size':4.6,fill:'#E9FFF0','font-family':'JetBrains Mono, monospace'},f2).textContent='BMS';
+  el('polygon',{points:pts([P(-54,-54,3.4),P(54,-54,3.4),P(54,54,3.4),P(-54,54,3.4)]),fill:'none',stroke:'transparent',class:'outline'},g);
+})(layerG[1]);
+// 2 main board
+(function(g){
+  slab(g,[-57,-57,57,57],10,1.6,'#13603D',{topFill:'#187548'});
+  const f=flat(g,11.6);
+  for(let k=-50;k<=50;k+=10)el('path',{d:'M'+k+' -50 V50',stroke:'#1E8553','stroke-width':.4},f);
+  el('rect',{x:-24,y:-34,width:36,height:28,rx:1.5,fill:'#B9C3C7'},f);
+  el('rect',{x:-24,y:-44,width:36,height:10,fill:'#155C3A'},f);
+  el('path',{d:'M-21 -36 h6 v-6 h6 v6 h6 v-6 h6 v6 h6',stroke:'#D4B24A','stroke-width':1,fill:'none'},f);
+  el('text',{x:-6,y:-18,'text-anchor':'middle','font-size':5.2,fill:'#26353A','font-family':'JetBrains Mono, monospace','font-weight':700},f).textContent='ESP32-S3';
+  el('rect',{x:22,y:-14,width:10,height:10,rx:1,fill:'#1B1F22'},f);
+  el('text',{x:27,y:-7.5,'text-anchor':'middle','font-size':3.6,fill:'#F0B232','font-family':'JetBrains Mono, monospace'},f).textContent='SE';
+  el('rect',{x:-44,y:4,width:14,height:12,rx:1,fill:'#1B1F22'},f);
+  el('rect',{x:-24,y:6,width:9,height:9,rx:1,fill:'#1B1F22'},f);
+  el('rect',{x:-12,y:22,width:34,height:6,rx:1,fill:'#E9D9A8'},f);
+  el('rect',{x:50,y:12,width:8,height:12,rx:2,fill:'#A9B3B7'},f);
+  el('rect',{x:-40,y:-56,width:80,height:3,rx:1,fill:'#F0B232'},f);
+  [-26,0,26].forEach(u=>el('rect',{x:u-3.5,y:40,width:7,height:7,rx:1,fill:'#C9CFD1'},f));
+  el('polygon',{points:pts([P(-57,-57,11.6),P(57,-57,11.6),P(57,57,11.6),P(-57,57,11.6)]),fill:'none',stroke:'transparent',class:'outline'},g);
+})(layerG[2]);
+// 3 display
+(function(g){
+  slab(g,[-44,-54,44,34],11.6+0,3,'#0D1416',{topFill:'#0A0F11'});
+  const z=14.6, f=flat(g,z);
+  el('rect',{x:-36,y:-46,width:72,height:72,fill:'#081113'},f);
+  const m=qrMatrix('upi://pay?pa=demo.counter@sealbox&pn=Demo&am=40.00&cu=INR&tr=SB7K2P9Q4M1X')||fakeMatrix(29);
+  el('rect',{x:-21,y:-43,width:42,height:42,rx:1.5,fill:'#FFFFFF'},f);
+  el('path',{d:qrPath(m,-19,-41,38),fill:'#0B1416'},f);
+  el('text',{x:0,y:11,'text-anchor':'middle','font-size':10,'font-weight':800,fill:'#EAF4F1','font-family':'Archivo, sans-serif'},f).textContent='₹ 40.00';
+  el('text',{x:0,y:20,'text-anchor':'middle','font-size':4.6,fill:'#8FB0AA','font-family':'Mukta, sans-serif'},f).textContent='Pay to Sharma Kirana · Bill #1042';
+  el('polygon',{points:pts([P(-44,-54,z),P(44,-54,z),P(44,34,z),P(-44,34,z)]),fill:'none',stroke:'transparent',class:'outline'},g);
+})(layerG[3]);
+// 4 touch
+(function(g){
+  const z=15.2;
+  slab(g,[-44,-54,44,34],14.6,.6,'#9FD3E0',{op:.28,stroke:'rgba(160,220,235,.6)'});
+  const f=flat(g,z);
+  for(let k=-40;k<=40;k+=8)el('path',{d:'M'+k+' -50 V30',stroke:'rgba(170,230,245,.35)','stroke-width':.35},f);
+  for(let k=-50;k<=30;k+=8)el('path',{d:'M-42 '+k+' H42',stroke:'rgba(170,230,245,.35)','stroke-width':.35},f);
+  el('rect',{x:-8,y:30,width:16,height:4,fill:'#C89B3C'},f);
+  el('polygon',{points:pts([P(-44,-54,z),P(44,-54,z),P(44,34,z),P(-44,34,z)]),fill:'none',stroke:'transparent',class:'outline'},g);
+})(layerG[4]);
+// 5 glass
+(function(g){
+  const z=16.8;
+  slab(g,[-58,-58,58,58],15.2,1.6,'#CFE9F2',{op:.22,stroke:'rgba(200,235,245,.7)'});
+  const f=flat(g,z);
+  el('path',{d:'M-50 20 L10 -52 L26 -52 L-34 20 Z',fill:'rgba(255,255,255,.18)'},f);
+  el('polygon',{points:pts([P(-58,-58,z),P(58,-58,z),P(58,58,z),P(-58,58,z)]),fill:'none',stroke:'transparent',class:'outline'},g);
+})(layerG[5]);
+// 6 bezel
+(function(g){
+  const z0=16.8,h=3.2,z=z0+h;
+  slab(g,[-62,-62,62,62],z0,h,'#1F2E31',{noTop:true});
+  const outer=[P(-62,-62,z),P(62,-62,z),P(62,62,z),P(-62,62,z)];
+  const inner=[P(-37,-47,z),P(37,-47,z),P(37,27,z),P(-37,27,z)];
+  el('path',{d:'M'+pts(outer).replace(/ /g,' L')+' Z M'+pts(inner).replace(/ /g,' L')+' Z','fill-rule':'evenodd',fill:'#2A3D41',stroke:'rgba(0,0,0,.4)','stroke-width':.6},g);
+  const f=flat(g,z);
+  el('rect',{x:-40,y:-59.5,width:80,height:3,rx:1.5,fill:'#4FB3C9',id:'isoBar'},f);
+  [[-26,'✕','#7A2B27'],[0,'123','#33474B'],[26,'✓','#1E6B45']].forEach(([u,t,c])=>{el('rect',{x:u-10,y:36,width:20,height:13,rx:3,fill:c},f);el('text',{x:u,y:45.2,'text-anchor':'middle','font-size':t.length>1?5.4:7,'font-weight':700,fill:'#E8F1EE','font-family':'Archivo, sans-serif'},f).textContent=t;});
+  el('text',{x:0,y:57,'text-anchor':'middle','font-size':4,fill:'#6F8589','letter-spacing':1.2,'font-family':'JetBrains Mono, monospace'},f).textContent='SEALBOX · S1';
+  el('polygon',{points:pts(outer),fill:'none',stroke:'transparent',class:'outline'},g);
+})(layerG[6]);
+
+// labels
+const labels=LAYERS.map((L_,i)=>{
+  const g=el('g',{},labelG);
+  const lead=el('path',{class:'lead'},g);
+  const pin=el('g',{class:'pin'},g);
+  el('circle',{r:16},pin); el('text',{},pin).textContent=String(i+1);
+  const t1=el('text',{class:'lbl'},g); t1.textContent=L_.name;
+  const t2=el('text',{class:'lbl-sub'},g); t2.textContent=L_.sub;
+  return {g,lead,pin,t1,t2};
+});
+const LAYER_TOPZ=[16.8,9.4,11.6,14.6,15.2,16.8,20];
+const LAYER_CORNER=[[62,-62],[54,-54],[57,-57],[44,-54],[44,-54],[58,-58],[62,-62]];
+let pCur=0,pTarget=0,hi=-1,raf=0;
+function view(p){ // global transform params
+  const m=innerWidth<=900; const s=m?1.15:1.5-0.35*p, cy=-22-224*p; return {s,cy,ox:m?330:500-170*p,oy:520};
+}
+function drawFrame(){
+  const p=pCur, V=view(p);
+  root.setAttribute('transform','translate('+V.ox+','+V.oy+') scale('+V.s.toFixed(4)+') translate(0,'+(-V.cy).toFixed(2)+')');
+  layerG.forEach((g,i)=>{
+    g.setAttribute('transform','translate(0,'+(-(i*GAP*p)*S).toFixed(2)+')');
+    let op = (i>0&&i<6)? Math.min(1,Math.max(0,(p-0.04)/0.14)) : 1;
+    if(i===5) op=Math.max(op, 0); // glass invisible when closed is fine
+    g.style.opacity = (hi>=0 && hi!==i && p>0.5) ? (0.18*op).toFixed(3) : op.toFixed(3);
+    g.classList.toggle('hi',hi===i&&p>0.5);
+  });
+  const show=p>0.6;
+  labels.forEach((lb,i)=>{
+    lb.g.style.opacity=show?(hi<0||hi===i?1:.35):0;
+    const [u,v]=LAYER_CORNER[i]; const w=P(u,v,LAYER_TOPZ[i]);
+    const wy=w[1]-i*GAP*p*S;
+    const x=V.ox+V.s*w[0], y=V.oy+V.s*(wy-V.cy);
+    const lx=628;
+    lb.lead.setAttribute('d','M'+x.toFixed(1)+' '+y.toFixed(1)+' H'+(lx-18));
+    lb.pin.setAttribute('transform','translate('+(lx)+','+y.toFixed(1)+')');
+    lb.t1.setAttribute('x',lx+26);lb.t1.setAttribute('y',(y-2).toFixed(1));
+    lb.t2.setAttribute('x',lx+26);lb.t2.setAttribute('y',(y+19).toFixed(1));
+  });
+}
+function tick(){
+  const d=pTarget-pCur;
+  if(Math.abs(d)<0.002||reduce){pCur=pTarget;drawFrame();raf=0;return;}
+  pCur+=d*0.12;drawFrame();raf=requestAnimationFrame(tick);
+}
+function setExplode(p){pTarget=p;if(!raf)raf=requestAnimationFrame(tick);
+  $('btnAsm').setAttribute('aria-pressed',String(p<.5));$('btnExp').setAttribute('aria-pressed',String(p>=.5));}
+function setHi(i){hi=i;drawFrame();
+  const lab=$('stageLabel');
+  if(i>=0)lab.innerHTML='<b>'+(i+1)+' · '+LAYERS[i].name+'</b> · '+LAYERS[i].sub;
+  else lab.innerHTML=pTarget<.5?'<b>Assembled</b> · 124 × 124 × 20 mm':'<b>Exploded</b> · 7 layers · tap one';
+}
+layerG.forEach((g,i)=>{
+  const act=()=>{ if(pTarget<.5){setExplode(1);} setHi(hi===i?-1:i); };
+  g.addEventListener('click',act);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
+});
+$('btnAsm').addEventListener('click',()=>{setExplode(0);setHi(-1);});
+$('btnExp').addEventListener('click',()=>{setExplode(1);setHi(-1);});
+function fitVB(){svg.setAttribute("viewBox",innerWidth<=900?"20 40 620 960":"0 0 1000 1040");}
+fitVB();addEventListener("resize",()=>{fitVB();drawFrame();});
+drawFrame();
+
+// scroll steps
+const steps=[...document.querySelectorAll('.step')];
+let curStep=-1;
+function onScroll(){
+  const vh=innerHeight, line=vh*(innerWidth<=900?0.66:0.55);
+  let idx=-1;
+  steps.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<line)idx=i;});
+  const sec=$('inside').getBoundingClientRect();
+  if(sec.top>vh*0.3 && idx<=0) idx=0;
+  if(idx===curStep||idx<0)return;
+  curStep=idx;
+  steps.forEach((s,i)=>s.classList.toggle('on',i===idx));
+  const st_=steps[idx]; const ly=st_.dataset.layer;
+  if(idx===0){setExplode(0);setHi(-1);}
+  else{setExplode(1);setHi(ly!==undefined?Number(ly):-1);}
+}
+let sTick=false;
+addEventListener('scroll',()=>{if(!sTick){sTick=true;requestAnimationFrame(()=>{sTick=false;onScroll();});}},{passive:true});
+addEventListener('resize',onScroll);
+onScroll();
+
+/* ---------- JOURNEY ---------- */
+const J={
+ biz:[
+  ['0.0 s','l-box','SealBox','You type ₹40 and press ✓','The box makes a QR with the amount, your name, the bill number and a one-time sale reference. Nothing leaves the box.'],
+  ['~1 s','l-cust','Customer’s phone','Customer scans','Their UPI app reads the QR and shows your business name and ₹40. The amount is fixed by the QR.'],
+  ['~3 s','l-cust','Customer’s phone','Customer enters UPI PIN','The PIN is encrypted on their phone and goes only to their bank. You and SealBox never see it.'],
+  ['~3.5 s','l-bank','Customer’s bank','Bank checks and debits','The customer’s bank checks the PIN, balance and limits, then debits ₹40.'],
+  ['~4 s','l-npci','NPCI switch','NPCI routes the payment','NPCI’s UPI switch passes the payment to your side and both sides share a 12-digit UTR reference.'],
+  ['~4.5 s','l-bank','Payment partner','Your partner bank credits','Your payment partner’s bank accepts the credit and marks your sale reference as paid.'],
+  ['~5 s','l-you','SealBox server','Signed alert from the partner','The partner’s server sends a signed alert. SealBox’s server checks the signature, the reference and the amount.'],
+  ['~5.5 s','l-you','Your phone','Your phone signs “PAID”','The app gets the alert, checks it once more, and signs PAID(reference, ₹40, UTR, counter) with the key it shares with your box.'],
+  ['~6 s','l-box','SealBox','Box turns green','The box checks the signature, the reference, the amount and the counter, then shows green and says “₹40 received”.'],
+  ['Next banking day','l-bank','Your bank account','Money settles','The payment partner pays the day’s sales into your bank account by T+1.']
+ ],
+ solo:[
+  ['0.0 s','l-box','SealBox','You type ₹40 and press ✓','The box makes a QR for your personal UPI ID with a unique paise value, such as ₹40.07, plus a one-time reference.'],
+  ['~1 s','l-cust','Customer’s phone','Customer scans','Their UPI app shows your name and ₹40.07.'],
+  ['~3 s','l-cust','Customer’s phone','Customer enters UPI PIN','The PIN goes encrypted to their bank only.'],
+  ['~3.5 s','l-bank','Customer’s bank','Bank checks and debits','Balance and limits are checked and ₹40.07 is debited.'],
+  ['~4 s','l-npci','NPCI switch','NPCI routes the payment','The payment goes to your bank with a 12-digit UTR.'],
+  ['~4.5 s','l-bank','Your bank','Your account is credited','The money lands straight in your account, instantly.'],
+  ['~5 s','l-you','Your phone','Your UPI app shows a notification','Your own UPI or bank app shows “Received ₹40.07”.'],
+  ['~5.5 s','l-you','Your phone','SealBox app matches it','The app reads that notification, matches ₹40.07 and the time window to the sale, and signs PAID for the box.'],
+  ['~6 s','l-box','SealBox','Box turns green','Signature, amount and counter check out. Green light, “₹40 received”.'],
+  ['Instant','l-bank','Your bank account','Already settled','No settlement wait. The money arrived at step 6.']
+ ]
+};
+let tier='biz', playT=[];
+function renderJourney(){
+  const ol=$('journeyList');
+  ol.innerHTML=J[tier].map((r,i)=>'<li data-i="'+i+'"><span class="when">'+r[0]+'</span><span><span class="lane '+r[1]+'">'+r[2]+'</span></span><div><h3>'+r[3]+'</h3><p>'+r[4]+'</p></div></li>').join('');
+}
+function setTier(t){tier=t;$('tierBiz').setAttribute('aria-pressed',String(t==='biz'));$('tierSolo').setAttribute('aria-pressed',String(t==='solo'));stopPlay();renderJourney();}
+function stopPlay(){playT.forEach(clearTimeout);playT=[];document.querySelectorAll('.journey li').forEach(li=>li.classList.remove('play'));}
+$('tierBiz').addEventListener('click',()=>setTier('biz'));
+$('tierSolo').addEventListener('click',()=>setTier('solo'));
+$('playJourney').addEventListener('click',()=>{
+  stopPlay();const lis=[...document.querySelectorAll('.journey li')];
+  lis.forEach((li,i)=>playT.push(setTimeout(()=>{lis.forEach(x=>x.classList.remove('play'));li.classList.add('play');},i*(reduce?150:900))));
+  playT.push(setTimeout(()=>lis.forEach(x=>x.classList.remove('play')),lis.length*(reduce?150:900)+1500));
+});
+renderJourney();
+
+/* ---------- CALC ---------- */
+function calc(){
+  const plan=$('cPlan').value, rent=Math.max(0,Number($('cRent').value)||0);
+  const price=plan==='solo'?2499:2999, monthly=plan==='solo'?0:49;
+  const saving=rent-monthly;
+  if(saving<=0){$('cOut').textContent='No saving at this rent';return;}
+  const months=Math.ceil(price/saving);
+  $('cOut').textContent=months+' months, then ₹'+(saving*12).toLocaleString('en-IN')+'/year saved';
+}
+$('cPlan').addEventListener('change',calc);$('cRent').addEventListener('input',calc);calc();
+
+/* ---------- COPY ---------- */
+$('copyBtn').addEventListener('click',()=>{
+  const t=$('contactText').textContent;
+  const done=ok=>{$('copyMsg').textContent=ok?'Copied.':'Copy failed. Select the text and copy it.';};
+  try{navigator.clipboard.writeText(t).then(()=>done(true),()=>{selectText();done(false);});}catch(e){selectText();done(false);}
+});
+function selectText(){const r=document.createRange();r.selectNodeContents($('contactText'));const s=getSelection();s.removeAllRanges();s.addRange(r);}
+})();
+</script>
